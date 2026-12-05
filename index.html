@@ -552,6 +552,50 @@
   .src-split:hover { opacity: 1; color: var(--primary); }
   .src-split:active { transform: none; background: var(--bg); }
 
+  /* ---------- 폴더 ---------- */
+  .setup-title.with-act { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .title-act { width: auto; margin: 0; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--text-muted); }
+  .title-act:hover { color: var(--primary); border-color: rgba(49,130,246,0.45); }
+  .fd-block { border: 1.5px solid var(--border); border-radius: 16px; background: var(--card); overflow: hidden; transition: border-color 0.15s; }
+  .fd-block.has-check { border-color: rgba(49,130,246,0.45); }
+  .fd-head { display: flex; align-items: center; min-height: 62px; }
+  .fd-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; cursor: pointer; }
+  .fd-icon { flex-shrink: 0; color: var(--primary); display: flex; }
+  .fd-name { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.3; word-break: keep-all; }
+  .fd-sel { color: var(--primary); }
+  .fd-block .fd-head .src-toggle svg { transition: transform 0.2s; }
+  .fd-block.open > .fd-head .src-toggle svg { transform: rotate(180deg); }
+  .fd-body { display: none; flex-direction: column; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg); }
+  .fd-block.open > .fd-body { display: flex; }
+
+  .fm-modal { display: flex; flex-direction: column; max-height: 90vh; padding-bottom: 0 !important; }
+  .fm-tools { display: flex; gap: 8px; margin: 0 0 10px; }
+  .fm-tools button { width: auto; margin: 0; padding: 9px 14px; font-size: 0.85rem; font-weight: 700; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+  .fm-tools button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .fm-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px; min-height: 160px; }
+  .fm-folder { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+  .fm-folder.fresh { animation: popIn 0.3s cubic-bezier(.3,1.35,.6,1); }
+  .fm-fhead { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; min-height: 48px; border-bottom: 1px solid var(--border); }
+  .fm-fhead .fm-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 0; }
+  .fm-fhead input, .fm-row input { pointer-events: none; }
+  .fm-fname { font-size: 0.98rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fm-fcount { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .fm-loose .fm-fname { color: var(--text-muted); font-weight: 700; }
+  .fm-ibtn { width: 36px; height: 36px; flex-shrink: 0; margin: 0; padding: 0; border-radius: 10px; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; }
+  .fm-ibtn:hover { background: var(--bg); color: var(--text); }
+  .fm-ibtn.danger:hover { color: #EF4444; }
+  .fm-ibtn:disabled { opacity: 0.25; pointer-events: none; }
+  .fm-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; transition: background 0.12s; }
+  .fm-row + .fm-row { border-top: 1px dashed var(--border); }
+  .fm-row.sel { background: var(--secondary); }
+  .fm-rname { flex: 1; min-width: 0; font-size: 0.93rem; font-weight: 600; color: var(--text); word-break: keep-all; }
+  .fm-rcount { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .fm-empty { padding: 14px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+  .fm-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--bg); }
+  .fm-foot button { width: auto; margin: 0; padding: 13px 20px; }
+  .fm-foot .fm-count { flex: 1; font-size: 0.95rem; font-weight: 800; color: var(--text); }
+  .fm-foot .fm-count.none { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+
   /* ---------- 세트 나누기 시트 ---------- */
   .split-modal { display: flex; flex-direction: column; max-height: 90vh; padding-bottom: 0 !important; }
   .split-kicker { font-size: 0.75rem; font-weight: 700; color: var(--primary); }
@@ -782,7 +826,7 @@
     <div class="setup-layout">
       <div class="setup-left">
         <div class="setup-group" style="padding-bottom: 10px;">
-          <div class="setup-title">범위</div>
+          <div class="setup-title with-act">범위<button type="button" class="title-act" onclick="openFolderEditor()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>폴더</button></div>
           <div id="source-list" class="src-list"></div>
         </div>
       </div>
@@ -1091,6 +1135,23 @@
   </div>
 </div>
 
+<!-- 폴더 정리 시트 -->
+<div class="modal-backdrop" id="folder-sheet" onclick="if(event.target === this) closeFolderEditor()">
+  <div class="modal fm-modal" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+    <div class="modal-head">
+      <span id="folder-title">폴더 정리</span>
+      <button class="icon-btn" onclick="closeFolderEditor()" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="fm-tools" id="fm-tools"></div>
+    <div class="fm-list" id="fm-list"></div>
+    <div class="fm-foot">
+      <div class="fm-count" id="fm-count"></div>
+      <button class="btn-outline" id="fm-move" onclick="fmMove()">이동</button>
+      <button class="btn-primary" onclick="closeFolderEditor()">완료</button>
+    </div>
+  </div>
+</div>
+
 <!-- 데이터 연동 시트 -->
 <div class="modal-backdrop" id="sync-modal" onclick="if(event.target === this) closeSyncModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
@@ -1148,7 +1209,7 @@ let qType = 'hanja';
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.10.17-3';
+const APP_VERSION = '2026.12.05-1';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1273,6 +1334,7 @@ function toggleDarkMode() {
 function saveCheckedState() {
   const selectedValues = Array.from(document.querySelectorAll('.source-cb:checked')).map(cb => cb.value);
   localStorage.setItem('hanja_last_checked', JSON.stringify(selectedValues));
+  updateFolderChecks();
   updateStartInfo();
 }
 
@@ -2180,7 +2242,7 @@ function uiDialog({ title = '', message = '', buttons = [{ label: '확인', valu
       <div class="ui-dialog" role="dialog" aria-modal="true">
         ${title ? `<div class="ui-dialog-title">${esc(title)}</div>` : ''}
         ${message ? `<div class="ui-dialog-msg">${esc(message)}</div>` : ''}
-        ${input ? `<input type="text" class="ui-dialog-input" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}
+        ${input ? `<input type="text" class="ui-dialog-input" placeholder="${esc(input.placeholder || '')}" value="${esc(input.value || '')}" autocomplete="off">` : ''}
         <div class="ui-dialog-btns ${buttons.length > 2 || buttons.some(b => b.label.length > 9) ? 'stack' : ''}">
           ${buttons.map((b, i) => `<button data-i="${i}" class="btn-${b.style || 'outline'}">${esc(b.label)}</button>`).join('')}
         </div>
@@ -2202,7 +2264,7 @@ function uiDialog({ title = '', message = '', buttons = [{ label: '확인', valu
       btn.onclick = () => { const b = buttons[Number(btn.dataset.i)]; close(input && !b.cancel ? inputEl.value : b.value); };
     });
     bg.addEventListener('click', e => { if (e.target === bg && dismissible) close(input ? null : (buttons.find(b => b.cancel) || {}).value ?? false); });
-    setTimeout(() => (inputEl || bg.querySelector('.ui-dialog-btns button:last-child')).focus(), 30);
+    setTimeout(() => { const el = inputEl || bg.querySelector('.ui-dialog-btns button:last-child'); el.focus(); if (inputEl && inputEl.value) inputEl.select(); }, 30);
   });
 }
 const uiAlert = (message, title = '') => uiDialog({ title, message, buttons: [{ label: '확인', value: true, style: 'primary' }] });
@@ -2402,67 +2464,97 @@ function renderSources() {
   const lastCheckedStr = localStorage.getItem('hanja_last_checked');
   const lastChecked = lastCheckedStr ? JSON.parse(lastCheckedStr) : null;
   
-  sources.forEach((src, sIdx) => {
-    const activeWords = wordList.filter(w => w.source === src && !w.hidden).sort((a,b) => (a.num || 0) - (b.num || 0));
-    if(activeWords.length === 0) return;
-    
-    const { sets, custom } = buildSets(src, activeWords);
-    const splitBtn = `<button type="button" class="src-split" data-src="${esc(src)}" onclick="openSplitEditor(this.dataset.src)" aria-label="세트 나누기" title="세트 나누기">${SCISSORS_SVG}</button>`;
+  const cards = {};
+  sources.forEach((src, sIdx) => { const c = buildSourceCard(src, sIdx, lastChecked); if (c) cards[src] = c; });
+  const { folders, loose } = folderLayout(Object.keys(cards));
+  const openSet = getFolderOpen();
+  folders.forEach(f => {
+    if (!f.srcs.length) return;
+    const total = f.srcs.reduce((n, sr) => n + Number(cards[sr].dataset.count || 0), 0);
+    const block = document.createElement('div');
+    block.className = 'fd-block' + (openSet.has(f.id) ? ' open' : '');
+    block.dataset.fid = f.id;
+    block.innerHTML = `
+      <div class="fd-head">
+        <label class="fd-main">
+          <input type="checkbox" class="folder-cb" onchange="toggleFolderAll(this)">
+          <span class="fd-icon">${FOLDER_SVG}</span>
+          <div class="src-text"><div class="fd-name">${esc(f.name)}</div><div class="src-meta">범위 ${f.srcs.length}개 · ${total}자<span class="fd-sel"></span></div></div>
+        </label>
+        <button type="button" class="src-toggle" onclick="toggleFolderOpen(this)" aria-label="폴더 펼치기">${CHEVRON_SVG}</button>
+      </div>
+      <div class="fd-body"></div>`;
+    const fb = block.querySelector('.fd-body');
+    f.srcs.forEach(sr => fb.appendChild(cards[sr]));
+    container.appendChild(block);
+  });
+  loose.forEach(sr => container.appendChild(cards[sr]));
+  updateFolderChecks();
+}
 
-    const safeSrc = 'src_' + sIdx;
-    const card = document.createElement('div');
-    card.className = 'src-card';
-    const multi = sets.length > 1;
-    const meta = multi ? `${activeWords.length}단어 · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : `${activeWords.length}단어`;
+function buildSourceCard(src, sIdx, lastChecked) {
+  const activeWords = wordList.filter(w => w.source === src && !w.hidden).sort((a,b) => (a.num || 0) - (b.num || 0));
+  if(activeWords.length === 0) return null;
+  
+  const { sets, custom } = buildSets(src, activeWords);
+  const splitBtn = `<button type="button" class="src-split" data-src="${esc(src)}" onclick="openSplitEditor(this.dataset.src)" aria-label="세트 나누기" title="세트 나누기">${SCISSORS_SVG}</button>`;
 
-    if (!multi) {
-      const ids = sets[0].words.map(w => w.id).join(',');
-      const isChecked = lastChecked ? lastChecked.includes(ids) : false;
-      card.innerHTML = `
-        <div class="src-row">
-          <label class="src-main">
-            <input type="checkbox" class="source-cb" value="${ids}" ${isChecked ? 'checked' : ''} onchange="saveCheckedState()">
-            <div class="src-text"><div class="src-name">${esc(src)}</div><div class="src-meta">${meta}</div></div>
-          </label>
-          ${splitBtn}
-        </div>`;
-      container.appendChild(card);
-      return;
-    }
+  const safeSrc = 'src_' + sIdx;
+  const card = document.createElement('div');
+  card.className = 'src-card';
+  const multi = sets.length > 1;
+  const meta = multi ? `${activeWords.length}단어 · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : `${activeWords.length}단어`;
 
-    card.classList.add('has-sets');
-    const toggleId = `children-${safeSrc}`;
-    let allChecked = !!lastChecked, someChecked = false, childrenHtml = '';
-    sets.forEach((setObj, setIdx) => {
-      const ids = setObj.words.map(w => w.id).join(',');
-      const sentenceRange = setObj.rangeLabel;
-      const isChecked = lastChecked ? lastChecked.includes(ids) : false;
-      if (!isChecked) allChecked = false; else someChecked = true;
-      childrenHtml += `
-        <label class="src-set">
-          <input type="checkbox" class="source-cb child-cb-${safeSrc}" value="${ids}" ${isChecked ? 'checked' : ''} onchange="checkParentState('${safeSrc}'); saveCheckedState();">
-          <span class="src-set-name">${setObj.name ? esc(setObj.name) : `세트 ${setIdx + 1}`}</span>
-          <span class="src-set-meta">${sentenceRange} · ${setObj.count}단어</span>
-        </label>`;
-    });
-    const partial = someChecked && !allChecked;
-    if (partial) card.classList.add('open');
+  if (!multi) {
+    const ids = sets[0].words.map(w => w.id).join(',');
+    const isChecked = lastChecked ? lastChecked.includes(ids) : false;
     card.innerHTML = `
       <div class="src-row">
         <label class="src-main">
-          <input type="checkbox" class="parent-cb" data-target="${safeSrc}" ${(someChecked && allChecked) ? 'checked' : ''} onchange="toggleSetChildren(this); saveCheckedState();">
+          <input type="checkbox" class="source-cb" value="${ids}" ${isChecked ? 'checked' : ''} onchange="saveCheckedState()">
           <div class="src-text"><div class="src-name">${esc(src)}</div><div class="src-meta">${meta}</div></div>
         </label>
         ${splitBtn}
-        <button type="button" class="src-toggle" onclick="toggleSetVisibility('${toggleId}', this)" aria-label="세트 펼치기">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-      </div>
-      <div class="src-sets" id="${toggleId}" style="display:${partial ? 'block' : 'none'};">${childrenHtml}</div>`;
-    container.appendChild(card);
-    if (partial) { card.querySelector('.parent-cb').indeterminate = true; card.classList.add('partial'); }
+      </div>`;
+    card.dataset.count = activeWords.length;
+    return card;
+  }
+
+  card.classList.add('has-sets');
+  const toggleId = `children-${safeSrc}`;
+  let allChecked = !!lastChecked, someChecked = false, childrenHtml = '';
+  sets.forEach((setObj, setIdx) => {
+    const ids = setObj.words.map(w => w.id).join(',');
+    const sentenceRange = setObj.rangeLabel;
+    const isChecked = lastChecked ? lastChecked.includes(ids) : false;
+    if (!isChecked) allChecked = false; else someChecked = true;
+    childrenHtml += `
+      <label class="src-set">
+        <input type="checkbox" class="source-cb child-cb-${safeSrc}" value="${ids}" ${isChecked ? 'checked' : ''} onchange="checkParentState('${safeSrc}'); saveCheckedState();">
+        <span class="src-set-name">${setObj.name ? esc(setObj.name) : `세트 ${setIdx + 1}`}</span>
+        <span class="src-set-meta">${sentenceRange} · ${setObj.count}단어</span>
+      </label>`;
   });
+  const partial = someChecked && !allChecked;
+  if (partial) card.classList.add('open');
+  card.innerHTML = `
+    <div class="src-row">
+      <label class="src-main">
+        <input type="checkbox" class="parent-cb" data-target="${safeSrc}" ${(someChecked && allChecked) ? 'checked' : ''} onchange="toggleSetChildren(this); saveCheckedState();">
+        <div class="src-text"><div class="src-name">${esc(src)}</div><div class="src-meta">${meta}</div></div>
+      </label>
+      ${splitBtn}
+      <button type="button" class="src-toggle" onclick="toggleSetVisibility('${toggleId}', this)" aria-label="세트 펼치기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="src-sets" id="${toggleId}" style="display:${partial ? 'block' : 'none'};">${childrenHtml}</div>`;
+  card.dataset.count = activeWords.length;
+  if (partial) { card.querySelector('.parent-cb').indeterminate = true; card.classList.add('partial'); }
+  return card;
 }
+
+
 
 // (예전 '단어 수정' 화면은 한자목록 탭의 '목록·수정' 보기로 합쳐짐)
 function renderManageTab() { renderHanjaList(); }
@@ -2495,13 +2587,13 @@ function manageRowHTML(item) {
 function loadManageScope() {
   const container = document.getElementById('manage-list');
   if (hlView !== 'list') { container.innerHTML = ''; return; }
-  const src = document.getElementById('hl-source').value;
+  const sc = hlScope(), src = sc.single;
   const q = document.getElementById('hl-search').value.trim();
   const onlyHidden = document.getElementById('filter-hidden-cb').checked;
   document.getElementById('hl-rename').style.display = src ? '' : 'none';
   if (src && document.activeElement !== document.getElementById('rename-scope-input')) document.getElementById('rename-scope-input').value = src;
 
-  const sources = src ? [src] : [...new Set(wordList.map(w => w.source))];
+  const sources = sc.srcs || [...new Set(wordList.map(w => w.source))];
   let html = '', shown = 0;
   sources.forEach(sr => {
     let list = wordList.filter(w => w.source === sr && (onlyHidden ? w.hidden : true) && searchMatch(w, q));
@@ -2521,7 +2613,7 @@ function loadManageScope() {
 }
 
 async function renameScope() {
-  const oldSrc = document.getElementById('hl-source').value;
+  const oldSrc = hlScope().single;
   const newSrc = document.getElementById('rename-scope-input').value.trim();
   if(!oldSrc || !newSrc || oldSrc === newSrc) return;
   const existing = wordList.some(w => w.source === newSrc);
@@ -2531,6 +2623,7 @@ async function renameScope() {
   wordList.forEach(w => { if(w.source === oldSrc) { w.source = newSrc; updatedCount++; } });
   const sp = getSplit(oldSrc);
   if (sp) { putSplit(oldSrc, null); if (!getSplit(newSrc)) putSplit(newSrc, sp); }
+  renameSrcInFolders(oldSrc, newSrc);
   const rules = getRules();
   Object.values(rules).forEach(r => { if (r.target === oldSrc) r.target = newSrc; r.exclude = (r.exclude || []).map(x => x === oldSrc ? newSrc : x); });
   putRules(rules);
@@ -3796,6 +3889,240 @@ function buildSets(src, words) {
   return { sets, kind, custom: !!split };
 }
 
+/* ---------- 폴더 (범위 묶음, 시트 동기화) ---------- */
+const FOLDER_PREFIX = '__folder__|';
+const FOLDER_OPT = '__fd__:';
+const FOLDER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const CHEVRON_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const numSort = (a, b) => a.localeCompare(b, 'ko', { numeric: true });
+
+function getFolders() {
+  const t = tombstones.find(x => x.startsWith(FOLDER_PREFIX));
+  if (!t) return [];
+  try {
+    const o = JSON.parse(t.slice(FOLDER_PREFIX.length));
+    return (Array.isArray(o.list) ? o.list : []).map(f => ({ id: String(f.id), name: String(f.name || '폴더'), srcs: (f.srcs || []).map(String) }));
+  } catch(e) { return []; }
+}
+function putFolders(list) {
+  tombstones = tombstones.filter(x => !x.startsWith(FOLDER_PREFIX));
+  if (list.length) tombstones.push(FOLDER_PREFIX + JSON.stringify({ list: list.map(f => ({ id: f.id, name: f.name, srcs: [...new Set(f.srcs)] })) }));
+}
+// 지금 있는 범위 기준으로 폴더 구성 (한 범위는 폴더 하나에만)
+function folderLayout(sources) {
+  const have = new Set(sources), used = new Set();
+  const folders = getFolders().map(f => {
+    const srcs = f.srcs.filter(sr => have.has(sr) && !used.has(sr)).sort(numSort);
+    srcs.forEach(sr => used.add(sr));
+    return { ...f, srcs };
+  });
+  return { folders, loose: sources.filter(sr => !used.has(sr)) };
+}
+function renameSrcInFolders(oldSrc, newSrc) {
+  const list = getFolders();
+  let hit = false;
+  list.forEach(f => { if (f.srcs.includes(oldSrc)) { f.srcs = f.srcs.map(x => x === oldSrc ? newSrc : x); hit = true; } });
+  if (hit) putFolders(list);
+}
+
+// 학습 탭: 폴더 펼침 상태는 기기마다
+function getFolderOpen() {
+  try { return new Set(JSON.parse(localStorage.getItem('hanja_folder_open') || '[]')); } catch(e) { return new Set(); }
+}
+function toggleFolderOpen(btn) {
+  const block = btn.closest('.fd-block');
+  const open = !block.classList.contains('open');
+  block.classList.toggle('open', open);
+  if (open) replayAnim(block.querySelector('.fd-body'), 'sets-in');
+  const set = getFolderOpen();
+  if (open) set.add(block.dataset.fid); else set.delete(block.dataset.fid);
+  localStorage.setItem('hanja_folder_open', JSON.stringify([...set]));
+}
+function toggleFolderAll(cb) {
+  const block = cb.closest('.fd-block');
+  block.querySelectorAll('.source-cb, .parent-cb').forEach(x => { x.checked = cb.checked; x.indeterminate = false; });
+  block.querySelectorAll('.src-card').forEach(c => c.classList.remove('partial'));
+  saveCheckedState();
+}
+function updateFolderChecks() {
+  document.querySelectorAll('#source-list .fd-block').forEach(block => {
+    const cbs = [...block.querySelectorAll('.source-cb')];
+    const n = cbs.filter(x => x.checked).length;
+    const fcb = block.querySelector('.folder-cb');
+    fcb.checked = n > 0 && n === cbs.length;
+    fcb.indeterminate = n > 0 && n < cbs.length;
+    block.classList.toggle('has-check', n > 0);
+    const sel = [...block.querySelectorAll('.src-card')].filter(c => c.querySelector('.source-cb:checked')).length;
+    block.querySelector('.fd-sel').textContent = sel && sel < cbs.length ? ` · ${sel}개 선택` : '';
+  });
+}
+
+// 폴더 정리 시트
+let fmSel = new Set();
+let fmFresh = null;
+const FM_ICON = {
+  edit: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  up: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  del: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+function openFolderEditor() {
+  fmSel = new Set(); fmFresh = null;
+  renderFolderEditor();
+  document.getElementById('folder-sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeFolderEditor() {
+  document.getElementById('folder-sheet').classList.remove('open');
+  document.body.style.overflow = '';
+  fmSel = new Set();
+}
+function renderFolderEditor() {
+  const sources = [...new Set(wordList.map(w => w.source))];
+  const counts = {};
+  wordList.forEach(w => { if (!w.hidden) counts[w.source] = (counts[w.source] || 0) + 1; });
+  const { folders, loose } = folderLayout(sources);
+  const all = getFolders();   // 빈 폴더도 보여 줌
+  const row = sr => `<div class="fm-row${fmSel.has(sr) ? ' sel' : ''}" data-src="${esc(sr)}" onclick="fmToggle(this.dataset.src)">
+      <input type="checkbox" tabindex="-1" ${fmSel.has(sr) ? 'checked' : ''}><span class="fm-rname">${esc(sr)}</span><span class="fm-rcount">${counts[sr] || 0}자</span></div>`;
+  const pickAll = (srcs) => {
+    const n = srcs.filter(sr => fmSel.has(sr)).length;
+    return `<input type="checkbox" tabindex="-1" ${n && n === srcs.length ? 'checked' : ''} ${n && n < srcs.length ? 'data-ind="1"' : ''}>`;
+  };
+  let html = '';
+  all.forEach((f0, i) => {
+    const f = folders.find(x => x.id === f0.id);
+    const srcs = f ? f.srcs : [];
+    html += `<div class="fm-folder${fmFresh === f0.id ? ' fresh' : ''}" data-fid="${esc(f0.id)}">
+      <div class="fm-fhead">
+        <div class="fm-pick" onclick="fmToggleGroup('${esc(f0.id)}')">${srcs.length ? pickAll(srcs) : ''}<span class="fd-icon">${FOLDER_SVG}</span><span class="fm-fname">${esc(f0.name)}</span><span class="fm-fcount">${srcs.length}</span></div>
+        <button class="fm-ibtn" onclick="fmRename('${esc(f0.id)}')" title="이름 바꾸기" aria-label="이름 바꾸기">${FM_ICON.edit}</button>
+        <button class="fm-ibtn" onclick="fmReorder('${esc(f0.id)}', -1)" ${i === 0 ? 'disabled' : ''} title="위로" aria-label="위로">${FM_ICON.up}</button>
+        <button class="fm-ibtn" onclick="fmReorder('${esc(f0.id)}', 1)" ${i === all.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로">${FM_ICON.down}</button>
+        <button class="fm-ibtn danger" onclick="fmDelete('${esc(f0.id)}')" title="폴더 삭제" aria-label="폴더 삭제">${FM_ICON.del}</button>
+      </div>
+      ${srcs.length ? srcs.map(row).join('') : '<div class="fm-empty">비어 있음</div>'}
+    </div>`;
+  });
+  if (loose.length) {
+    html += `<div class="fm-folder fm-loose">
+      <div class="fm-fhead"><div class="fm-pick" onclick="fmToggleGroup('')">${pickAll(loose)}<span class="fm-fname">${all.length ? '폴더 밖' : '범위'}</span><span class="fm-fcount">${loose.length}</span></div></div>
+      ${loose.map(row).join('')}
+    </div>`;
+  }
+  const list = document.getElementById('fm-list');
+  list.innerHTML = html || '<div class="fm-empty">범위가 없어요</div>';
+  list.querySelectorAll('input[data-ind]').forEach(x => x.indeterminate = true);
+  if (fmFresh) { const el = list.querySelector(`.fm-folder[data-fid="${CSS.escape(fmFresh)}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); fmFresh = null; }
+
+  const n = fmSel.size;
+  document.getElementById('fm-tools').innerHTML =
+    `<button class="${n ? 'primary' : ''}" onclick="fmNewFolder()">${FM_ICON.plus}${n ? `선택한 ${n}개로 새 폴더` : '새 폴더'}</button>` +
+    (n ? `<button onclick="fmSel.clear(); renderFolderEditor()">선택 해제</button>` : '');
+  const cnt = document.getElementById('fm-count');
+  cnt.textContent = n ? `${n}개 선택` : '범위를 골라 이동';
+  cnt.classList.toggle('none', !n);
+  document.getElementById('fm-move').disabled = !n;
+}
+function fmToggle(sr) {
+  if (fmSel.has(sr)) fmSel.delete(sr); else fmSel.add(sr);
+  renderFolderEditor();
+}
+function fmToggleGroup(fid) {
+  const sources = [...new Set(wordList.map(w => w.source))];
+  const { folders, loose } = folderLayout(sources);
+  const srcs = fid ? ((folders.find(f => f.id === fid) || {}).srcs || []) : loose;
+  if (!srcs.length) return;
+  const allOn = srcs.every(sr => fmSel.has(sr));
+  srcs.forEach(sr => allOn ? fmSel.delete(sr) : fmSel.add(sr));
+  renderFolderEditor();
+}
+async function fmAskName(title, value = '') {
+  const v = await uiDialog({
+    title, input: { placeholder: '폴더 이름', value },
+    buttons: [{ label: '취소', value: null, style: 'outline', cancel: true }, { label: '확인', value: true, style: 'primary' }]
+  });
+  if (v === null || v === true) return null;
+  const name = String(v).trim();
+  if (!name) return null;
+  return name;
+}
+function fmCommit(msg) {
+  saveToStorage();
+  renderSources();
+  if (isVisible('hanja-list')) renderHanjaList();
+  renderFolderEditor();
+  if (msg) notify(msg, { duration: 1400 });
+}
+async function fmNewFolder() {
+  const name = await fmAskName('새 폴더');
+  if (!name) return;
+  const list = getFolders();
+  if (list.some(f => f.name === name)) return notify('같은 이름의 폴더가 있어요');
+  const f = { id: 'f' + Date.now().toString(36), name, srcs: [] };
+  if (fmSel.size) {
+    list.forEach(x => x.srcs = x.srcs.filter(sr => !fmSel.has(sr)));
+    f.srcs = [...fmSel];
+  }
+  list.push(f);
+  putFolders(list);
+  const n = fmSel.size;
+  fmSel.clear(); fmFresh = f.id;
+  fmCommit(n ? `'${name}'에 범위 ${n}개를 넣었어요` : `'${name}' 폴더를 만들었어요`);
+}
+async function fmMove() {
+  if (!fmSel.size) return;
+  const list = getFolders();
+  const inFolder = list.some(f => f.srcs.some(sr => fmSel.has(sr)));
+  const v = await uiDialog({
+    title: `범위 ${fmSel.size}개 이동`,
+    buttons: [
+      ...list.map(f => ({ label: f.name, value: 'f:' + f.id, style: 'outline' })),
+      { label: '+ 새 폴더', value: 'new', style: 'outline' },
+      ...(inFolder ? [{ label: '폴더에서 빼기', value: 'out', style: 'outline' }] : []),
+      { label: '취소', value: null, style: 'outline', cancel: true }
+    ]
+  });
+  if (!v) return;
+  if (v === 'new') return fmNewFolder();
+  const target = v === 'out' ? null : list.find(f => 'f:' + f.id === v);
+  list.forEach(f => f.srcs = f.srcs.filter(sr => !fmSel.has(sr)));
+  if (target) target.srcs.push(...fmSel);
+  putFolders(list);
+  const n = fmSel.size;
+  fmSel.clear();
+  if (target) fmFresh = target.id;
+  fmCommit(target ? `'${target.name}'(으)로 ${n}개 옮겼어요` : `${n}개를 폴더에서 뺐어요`);
+}
+async function fmRename(fid) {
+  const list = getFolders();
+  const f = list.find(x => x.id === fid); if (!f) return;
+  const name = await fmAskName('폴더 이름', f.name);
+  if (!name || name === f.name) return;
+  if (list.some(x => x.id !== fid && x.name === name)) return notify('같은 이름의 폴더가 있어요');
+  f.name = name;
+  putFolders(list);
+  fmCommit();
+}
+function fmReorder(fid, d) {
+  const list = getFolders();
+  const i = list.findIndex(x => x.id === fid), j = i + d;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  putFolders(list);
+  fmCommit();
+}
+async function fmDelete(fid) {
+  const list = getFolders();
+  const f = list.find(x => x.id === fid); if (!f) return;
+  if (f.srcs.length && !await uiConfirm({ title: `'${f.name}' 폴더 삭제`, message: '안의 범위는 지워지지 않고 폴더 밖으로 나와요.', ok: '삭제', danger: true })) return;
+  const before = list.map(x => ({ ...x, srcs: [...x.srcs] }));
+  putFolders(list.filter(x => x.id !== fid));
+  fmCommit();
+  notify(`'${f.name}' 폴더를 지웠어요`, { action: { label: '되돌리기', run: () => { putFolders(before); fmCommit(); } } });
+}
+
 const SCISSORS_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>';
 const SET_COLORS = ['#3182F6', '#12B5B0', '#8B5CF6', '#F59E0B', '#EC4899', '#10B981', '#6366F1', '#EF4444'];
 
@@ -4138,12 +4465,27 @@ function setHlView(v) {
   localStorage.setItem('hanja_hl_view', v);
   hlRender();
 }
+// 한자목록 범위 선택: '' 전체 / 범위 하나 / 폴더
+function hlScope() {
+  const v = document.getElementById('hl-source').value;
+  if (v.startsWith(FOLDER_OPT)) {
+    const f = getFolders().find(x => x.id === v.slice(FOLDER_OPT.length));
+    const have = new Set(wordList.map(w => w.source));
+    return { single: '', srcs: f ? f.srcs.filter(sr => have.has(sr)).sort(numSort) : [] };
+  }
+  return { single: v, srcs: v ? [v] : null };
+}
 function renderHanjaList() {
   const sel = document.getElementById('hl-source');
   const sources = [...new Set(wordList.map(w => w.source))];
   const saved = localStorage.getItem('hanja_hl_source') || '';
-  sel.innerHTML = `<option value="">전체 범위</option>` + sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-  sel.value = sources.includes(saved) ? saved : '';
+  const { folders, loose } = folderLayout(sources);
+  const opt = sr => `<option value="${esc(sr)}">${esc(sr)}</option>`;
+  const used = folders.filter(f => f.srcs.length);
+  sel.innerHTML = `<option value="">전체 범위</option>` +
+    used.map(f => `<optgroup label="${esc(f.name)}"><option value="${esc(FOLDER_OPT + f.id)}">${esc(f.name)} 전체</option>${f.srcs.map(opt).join('')}</optgroup>`).join('') +
+    (used.length && loose.length ? `<optgroup label="폴더 밖">${loose.map(opt).join('')}</optgroup>` : loose.map(opt).join(''));
+  sel.value = [...sel.options].some(o => o.value === saved) ? saved : '';
   const savedMode = localStorage.getItem('hanja_hl_mode') || 'hanja';
   document.querySelectorAll('input[name="hlMode"]').forEach(r => r.checked = r.value === savedMode);
   hlRender();
@@ -4169,7 +4511,8 @@ function hlOpenEdit(id) {
   document.getElementById('hl-search').value = '';
   document.getElementById('filter-hidden-cb').checked = false;
   const sel = document.getElementById('hl-source');
-  if (sel.value && sel.value !== w.source) { sel.value = w.source; localStorage.setItem('hanja_hl_source', w.source); }
+  const sc = hlScope();
+  if (sc.srcs && !sc.srcs.includes(w.source)) { sel.value = w.source; localStorage.setItem('hanja_hl_source', w.source); }
   setHlView('list');
   requestAnimationFrame(() => {
     const row = document.getElementById(`edit-row-${id}`);
@@ -4178,10 +4521,10 @@ function hlOpenEdit(id) {
 }
 
 function drawHanjaList() {
-  const src = document.getElementById('hl-source').value;
+  const sc = hlScope(), src = sc.single;
   const mode = document.querySelector('input[name="hlMode"]:checked').value;
   const S = getStarSet();
-  const sources = src ? [src] : [...new Set(wordList.filter(w => !w.hidden).map(w => w.source))];
+  const sources = sc.srcs || [...new Set(wordList.filter(w => !w.hidden).map(w => w.source))];
   let ok = 0, no = 0, total = 0, html = '';
   sources.forEach(s => {
     const list = wordList.filter(w => w.source === s && !w.hidden).sort((a, b) => (a.num || 0) - (b.num || 0));
