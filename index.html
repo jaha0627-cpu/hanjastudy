@@ -456,7 +456,6 @@
   .hl-basis label:has(input:checked) span { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   #hanja-list[data-view="list"] .hl-grid-only, #hanja-list:not([data-view="list"]) .hl-list-only { display: none; }
   .hl-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
-  .hl-tools-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .hl-hidden-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
   .hl-hidden-filter input { width: 16px; height: 16px; margin: 0; }
   .hl-rename { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 220px; max-width: 360px; }
@@ -998,10 +997,7 @@
       <div class="hl-result" id="hl-result"></div>
       <div class="hl-list-only" id="manage-scope-tools">
         <div class="hl-tools">
-          <div class="hl-tools-left">
-            <label class="hl-hidden-filter"><input type="checkbox" id="filter-hidden-cb" onchange="loadManageScope()"> 숨긴 한자만</label>
-            <button class="btn-outline btn-small" id="btn-moyang" onclick="moyangToHints()" title="이 범위 한자의 모양자(구성 글자)를 힌트에 넣기">모양자 → 힌트</button>
-          </div>
+          <label class="hl-hidden-filter"><input type="checkbox" id="filter-hidden-cb" onchange="loadManageScope()"> 숨긴 한자만</label>
           <div class="hl-rename" id="hl-rename">
             <input type="text" id="rename-scope-input" placeholder="범위 이름">
             <button class="btn-outline btn-small" onclick="renameScope()">이름 바꾸기</button>
@@ -1055,7 +1051,6 @@
       <div class="setup-title">새로운 데이터 추가</div>
       <p style="font-size: 0.9rem; color:var(--text-muted); margin-top:0;">위 프롬프트로 AI가 만들어준 텍스트를 붙여넣으세요.</p>
       <textarea id="input-text" placeholder="예시)&#10;心|마음 심|사자소학 1강|父生我身하시고..."></textarea>
-      <label class="plan-opt" style="padding-top:0;"><input type="checkbox" id="moyang-auto-cb" onchange="setMoyangAuto(this.checked)"> 새 한자에 모양자 힌트 자동으로 넣기 <span style="color:var(--text-muted); font-size:0.8rem;">(힌트가 비어 있는 한자만)</span></label>
       <button class="btn-primary" style="margin-bottom:0;" onclick="saveNewWords()">입력 저장</button>
     </div>
 
@@ -1290,7 +1285,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.08-2';
+const APP_VERSION = '2026.12.07-2';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1869,8 +1864,6 @@ function isFromSource(w, id) { return w.extSource === id || String(w.extSource).
 function saveFriendSources() { localStorage.setItem(LS.friends, JSON.stringify(friendSources)); }
 
 function renderFriendList() {
-  const myCb = document.getElementById('moyang-auto-cb');
-  if (myCb) myCb.checked = moyangAutoOn();
   const autoCb = document.getElementById('auto-import-cb');
   if (autoCb) autoCb.checked = autoImportEnabled();
   if (!friendSources.length) loadFriendSources();
@@ -2179,7 +2172,6 @@ function applyPlan() {
 
 function applyGroups(chosen, { doUpdate, doTomb, saveRules }) {
   let added = 0, updated = 0, linked = 0;
-  const before = wordList.length;
   const touched = new Set();
   const makeWord = (g, fw, extKey) => ({
     id: newId(), num: 9999, hanja: fw.hanja, mean: fw.mean, source: g.target, ex: fw.ex, hint: '',
@@ -2228,7 +2220,6 @@ function applyGroups(chosen, { doUpdate, doTomb, saveRules }) {
   });
 
   syncDuplicateStats();
-  moyangAuto(wordList.slice(before));
   saveToStorage();
   renderSources();
   renderWrongNotes();
@@ -2456,7 +2447,6 @@ function saveNewWords() {
   const lines = text.split('\n');
   let addCount = 0, ordCount = 0;
   const ordErr = [];
-  const before = wordList.length;
   
   lines.forEach((line, li) => {
     const lineNo = li + 1;
@@ -2496,11 +2486,9 @@ function saveNewWords() {
   });
   
   syncDuplicateStats();
-  const myN = moyangAuto(wordList.slice(before));
   saveToStorage();
   document.getElementById('input-text').value = '';
   notify((addCount || ordCount ? [addCount ? `한자 ${addCount}개` : '', ordCount ? `순서 문장 ${ordCount}개` : ''].filter(Boolean).join(' · ') + '를 추가했어요' : '추가할 줄이 없어요')
-         + (myN ? ` · 모양자 힌트 ${myN}자` : '')
          + (ordErr.length ? ` · ${ordErr.length}줄은 건너뜀 (${ordErr[0]})` : ''), { duration: ordErr.length ? 6000 : 2600 });
   renderSources();
 }
@@ -4897,154 +4885,6 @@ function drawHanjaList() {
   document.getElementById('hl-no').textContent = no;
   document.getElementById('hl-rest').textContent = total - ok - no;
   hlApplySearch(true);
-}
-
-/* ---------- 모양자(구성 글자) → 힌트 ----------
-   한자를 이루는 글자를 '모양자: 貝(조개 패) + 易(바꿀 역)' 한 줄로 힌트에 넣음.
-   MOYANG_D: '글자+구성글자' 목록 (상형자·분해가 애매한 글자는 넣지 않음)
-   MOYANG_C: 구성 글자의 대표 훈음 */
-const MOYANG_D = '仁亻二 仍亻乃 仕亻士 他亻也 代亻弋 仰亻卬 仲亻中 伏亻犬 休亻木 伯亻白 似亻以 但亻旦 位亻立 佐亻左 佑亻右 何亻可 作亻乍 佳亻圭 佾亻八月 使亻吏 例亻列 便亻更 俊亻夋 俗亻谷 保亻呆 信亻言 修攸彡 俯亻府 借亻昔 倦亻卷 倫亻侖 假亻叚 偏亻扁 偶亻禺 傲亻敖 傳亻專 僖亻喜 僧亻曾 儀亻義 儆亻敬 儒亻需 儼亻嚴 兄口儿 全入王 公八厶 兵丘八 冠冖元寸 冬夂冫 冶冫台 冷冫令 凝冫疑 分八刀 列歹刂 初衤刀 判半刂 利禾刂 到至刂 刺朿刂 則貝刂 剛岡刂 副畐刂 劉卯金刂 功工力 加力口 劣少力 勅束力 勉免力 動重力 務敄力 勝朕力 勢埶力 勤堇力 勵厲力 化亻匕 區匸品 博十尃 占卜口 卦圭卜 卽皀卩 厚厂日子 原厂泉 厭厂猒 反厂又 叔尗又 取耳又 古十口 句勹口 只口八 可丁口 各夂口 合亼口 吉士口 同冂一口 名夕口 吐口土 君尹口 吠口犬 含今口 吾五口 告牛口 味口未 呼口乎 命口令 和禾口 咸戌口 哀衣口 哭吅犬 哲折口 唐庚口 唯口隹 問門口 啓戶攵口 啟戶攵口 啼口帝 喧口宣 嗚口烏 嘉壴加 嘗尙旨 嘩口華 嘯口肅 嘶口斯 嚴吅厂敢 嚼口爵 因囗大 固囗古 國囗或 圓囗員 在才土 地土也 坐从土 垣土亘 埋土里 執幸丸 堂尙土 堯垚兀 報幸卩又 塒土時 塵鹿土 境土竟 墜隊土 墨黑土 墻土嗇 壁辟土 壅雍土 壇土亶 壓厭土 壞土褱 外夕卜 多夕夕 天一大 夷大弓 奇大可 奪大隹寸 好女子 如女口 妙女少 始女台 姑女古 姓女生 姸女幵 娛女吳 婦女帚 媸女蚩 孔子乚 字宀子 存才子 孝耂子 孟子皿 季禾子 孤子瓜 孩子亥 孫子系 孰享丸 宅宀乇 守宀寸 安宀女 宋宀木 宗宀示 定宀疋 宛宀夗 宜宀且 客宀各 宣宀亘 宥宀有 家宀豕 容宀谷 宿宀佰 富宀畐 察宀祭 實宀貫 寧宀心皿丁 審宀番 寬宀萈 寶宀玉缶貝 封圭寸 射身寸 導道寸 尼尸匕 尾尸毛 局尸句 居尸古 屋尸至 屏尸并 屛尸幷 層尸曾 履尸復 屬尾蜀 岐山支 岳丘山 岸山厈 峯山夆 峰山夆 崇山宗 嶮山僉 嶺山領 巇山戲 巖山嚴 帆巾凡 常尙巾 幕莫巾 幼幺力 床广木 底广氐 府广付 度广廿又 庸庚用 廉广兼 廢广發 廣广黃 式弋工 弦弓玄 張弓長 彌弓爾 形幵彡 彭壴彡 彼彳皮 往彳主 待彳寺 後彳幺夂 徐彳余 徑彳巠 徒彳走 得彳旦寸 從彳从止 御彳卸 復彳复 德彳悳 徹彳育攵 忌己心 忍刃心 志士心 忘亡心 忝天心 忠中心 快忄夬 念今心 思田心 怠台心 性忄生 怨夗心 恤忄血 恥耳心 恩因心 恭共心 悅忄兌 悌忄弟 悔忄每 患串心 悽忄妻 情忄靑 惑或心 惜忄昔 惟忄隹 惠叀心 惡亞心 想相心 惻忄則 愆衍心 愈兪心 意音心 愚禺心 愧忄鬼 愴忄倉 愿原心 慈茲心 慙斬心 慟忄動 慮虍思 慾欲心 憐忄粦 憚忄單 懶忄賴 懷忄褱 戒戈廾 戰單戈 戱虛戈 房戶方 所戶斤 扁戶冊 折扌斤 拔扌犮 拯扌丞 掃扌帚 授扌受 掌尙手 探扌罙 推扌隹 掩扌奄 揆扌癸 提扌是 揚扌昜 揣扌耑 損扌員 操扌喿 擧與手 改己攵 政正攵 故古攵 救求攵 敬苟攵 敲高攴 敵啇攵 數婁攵 斯其斤 新亲斤 旣皀旡 旦日一 旨匕日 昂日卬 明日月 星日生 昧日未 昨日乍 昭日召 時日寺 晏日安 晝聿旦 普並日 景日京 晴日靑 智知日 暇日叚 暑日者 暖日爰 暮莫日 曉日堯 曜日翟 書聿曰 望亡月王 札木乚 朴木卜 李木子 杏木口 村木寸 松木公 枕木冘 林木木 枝木支 柔矛木 柙木甲 柳木卯 根木艮 格木各 桂木圭 桃木兆 桐木同 桓木亘 條攸木 梧木吾 梨利木 棗朿朿 棘朿朿 棹木卓 楊木昜 楓木風 楚林疋 楯木盾 極木亟 樓木婁 標木票 樞木區 樹木尌 橋木喬 機木幾 橫木黃 檀木亶 櫝木賣 權木雚 次冫欠 欲谷欠 歌哥欠 歡雚欠 正一止 此止匕 武止戈 歷厤止 死歹匕 殆歹台 殊歹朱 殘歹戔 殺杀殳 毖比必 毫高毛 氣气米 汗氵干 江氵工 池氵也 汪氵王 汲氵及 沈氵冘 沌氵屯 沐氵木 沙氵少 河氵可 沴氵㐱 治氵台 況氵兄 泉白水 泊氵白 法氵去 波氵皮 注氵主 洞氵同 洪氵共 活氵舌 浮氵孚 浴氵谷 海氵每 涉氵步 液氵夜 涼氵京 淇氵其 淡氵炎 淮氵隹 深氵罙 混氵昆 淸氵靑 淺氵戔 清氵青 渴氵曷 湊氵奏 湖氵胡 湛氵甚 湯氵昜 源氵原 溪氵奚 溫氵昷 滅氵烕 滑氵骨 滕朕水 滴氵啇 漁氵魚 演氵寅 潔氵絜 澄氵登 澗氵間 澤氵睪 濁氵蜀 濂氵廉 濟氵齊 瀉氵寫 灸久火 災巛火 炫火玄 烈列灬 然肰灬 照昭灬 熊能灬 熟孰灬 熱埶灬 燈火登 物牛勿 犢牛賣 狗犭句 猛犭孟 猫犭苗 猶犭酋 猿犭袁 獨犭蜀 獲犭蒦 珍⺩㐱 珠⺩朱 理⺩里 琴珏今 瑛⺩英 瑟珏必 畜玄田 畝亠田久 略田各 異田共 當尙田 疊畾宜 疲疒皮 疾疒矢 病疒丙 痍疒夷 痛疒甬 痢疒利 痰疒炎 瘡疒倉 瘼疒莫 療疒尞 登癶豆 發癶弓殳 百一白 皆比白 皇白王 皎白交 盈乃又皿 盛成皿 盜次皿 盧虍田皿 相木目 省少目 眄目丏 眊目毛 看手目 眠目民 眸目牟 眼目艮 睡目垂 瞭目尞 瞻目詹 矜矛今 矣厶矢 知矢口 矧矢引 矩矢巨 短矢豆 研石开 砭石乏 破石皮 碧王白石 確石隺 神礻申 祠礻司 祿礻彔 禍礻咼 禮礻豊 秀禾乃 秋禾火 科禾斗 秘禾必 種禾重 稻禾舀 稽禾尤旨 積禾責 穢禾歲 空穴工 穿穴牙 窓穴厶心 窮穴躬 窺穴規 竟音儿 章音十 童立里 端立耑 竿竹干 笑竹夭 第竹弟 等竹寺 筋竹⺼力 策竹朿 筮竹巫 管竹官 箭竹前 節竹即 篇竹扁 築筑木 簡竹間 簷竹詹 精米靑 糟米曹 糠米康 紀糸己 約糸勺 紅糸工 紊文糸 納糸內 細糸田 終糸冬 結糸吉 絕糸色 絡糸各 統糸充 絲糸糸 絶糸色 經糸巠 綠糸彔 綰糸官 綺糸奇 緊臤糸 編糸扁 縛糸尃 縱糸從 繁敏糸 纂算糸 續糸賣 纖糸韱 罕罒干 罪罒非 置罒直 罹罒忄隹 羅罒維 美羊大 羞羊丑 群君羊 義羊我 羹羔美 翁公羽 耀光翟 耕耒井 耽耳冘 聖耳口王 聞門耳 聲殸耳 肌⺼几 肓亡⺼ 肯止⺼ 肴爻⺼ 胸⺼匈 脫⺼兌 腑⺼府 腰⺼要 膏高⺼ 膚虍胃 臟⺼藏 臥臣人 臭自犬 舊萑臼 艴弗色 芝艹之 芥艹介 花艹化 芳艹方 芷艹止 苛艹可 若艹右 苦艹古 范艹氾 茅艹矛 茹艹如 荀艹旬 草艹早 荊艹刑 荷艹何 莊艹壯 莫艹日大 菊艹匊 菜艹采 菴艹奄 萃艹卒 萹艹扁 落艹洛 葆艹保 葉艹枼 著艹者 葛艹曷 葬艹死廾 蒂艹帝 蒙艹冡 蒼艹倉 蓋艹盍 蔡艹祭 蕉艹焦 薄艹溥 薦艹廌 薪艹新 藏艹臧 藝艹埶云 藥艹樂 蘭艹闌 處虍処 虛虍业 虞虍吳 虹虫工 虻虫亡 蚊虫文 蛇虫它 蛭虫至 蜂虫夆 蝶虫枼 蟲虫虫虫 衒行玄 衛行韋 衡行角大 衾今衣 裏衣里 裕衤谷 裘求衣 補衤甫 裡衤里 裳尙衣 製制衣 覃襾早 覆襾復 見目儿 規夫見 視礻見 親亲見 覽監見 觀雚見 解角刀牛 訓言川 記言己 訣言夬 訥言內 設言殳 許言午 診言㐱 註言主 訾此言 詘言出 詢言旬 詩言寺 話言舌 詳言羊 誓折言 語言吾 誠言成 誤言吳 誦言甬 說言兌 誰言隹 調言周 談言炎 請言靑 論言侖 諦言帝 諸言者 謀言某 謂言胃 謔言虐 講言冓 謨言莫 謬言翏 謹言堇 識言戠 譬辟言 議言義 護言蒦 譽與言 讀言賣 變䜌攵 讐雔言 讓言襄 豫予象 貌豸皃 貞卜貝 財貝才 貢工貝 貧分貝 貪今貝 資次貝 賊貝戎 賜貝易 賢臤貝 賤貝戔 赴走卜 起走己 越走戉 趙走肖 路足各 踏足沓 蹤足從 躍足翟 躬身弓 軍冖車 軒車干 輔車甫 輕車巠 輝光軍 輪車侖 輸車兪 辯辡言 辱辰寸 農曲辰 迎辶卬 近辶斤 迨辶台 迭辶失 述辶朮 迹辶亦 退辶艮 逍辶肖 逐辶豕 途辶余 逕辶巠 通辶甬 逝辶折 逞辶呈 速辶束 連辶車 進辶隹 遊辶斿 運辶軍 遍辶扁 過辶咼 道辶首 遠辶袁 遲辶犀 遺辶貴 避辶辟 邀辶敫 邁辶萬 還辶睘 邈辶貌 邶北⻏ 邸氐⻏ 郞良⻏ 郭享⻏ 鄒芻⻏ 酒氵酉 醁酉彔 醉酉卒 醫殹酉 醽酉霝 釋釆睪 野里予 針金十 鉤金句 銅金同 錄金彔 錘金垂 錢金戔 錦金帛 鍼金咸 鏡金竟 鑑金監 開門开 閑門木 閒門月 間門日 閭門呂 闊門活 闔門盍 闡門單 降阝夅 陰阝侌 陳阝東 陶阝匋 陷阝臽 陽阝昜 隅阝禺 隆阝夅生 際阝祭 隣阝粦 隤阝貴 雁厂亻隹 集隹木 雎且隹 雖口虫隹 雙雔又 離离隹 雪雨彐 雲雨云 霜雨相 露雨路 霸雨革月 霽雨齊 靈霝巫 靡麻非 響鄕音 順川頁 須彡頁 頭豆頁 顔彦頁 願原頁 顧雇頁 飢食几 飮食欠 飯食反 飽食包 餘食余 饑食幾 馳馬也 駒馬句 騎馬奇 驅馬區 驚敬馬 體骨豊 鬧鬥市 魯魚日 鮮魚羊 鳳凡鳥 鳴口鳥 鴻江鳥 鵲昔鳥 鶴隺鳥 鷄奚鳥 鷺路鳥 麤鹿鹿鹿 黅黃今 點黑占';
-const MOYANG_C = '亻사람 인|二두 이|乃이에 내|士선비 사|也어조사 야|弋주살 익|卬나 앙|中가운데 중|犬개 견|木나무 목|白흰 백|以써 이|旦아침 단|立설 립|左왼 좌|右오른쪽 우|可옳을 가|乍잠깐 사|圭홀 규|八여덟 팔|月달 월|吏벼슬아치 리|列벌일 렬|更고칠 경|夋천천히 걷는 모양 준|谷골 곡|呆어리석을 매|言말씀 언|攸바 유|彡터럭 삼|府마을 부|昔예 석|卷책 권|侖생각할 륜|叚빌릴 가|扁작을 편|禺긴꼬리원숭이 우|敖놀 오|專오로지 전|喜기쁠 희|曾일찍 증|義옳을 의|敬공경 경|需쓰일 수|嚴엄할 엄|口입 구|儿어진사람 인|入들 입|王임금 왕|厶사사 사|丘언덕 구|冖덮을 멱|元으뜸 원|寸마디 촌|夂뒤져 올 치|冫얼음 빙|台별 태|令하여금 령|疑의심할 의|刀칼 도|歹뼈 앙상할 알|刂칼 도|衤옷 의|半반 반|禾벼 화|至이를 지|朿가시 자|貝조개 패|岡산등성이 강|畐가득할 복|卯토끼 묘|金쇠 금|工장인 공|力힘 력|少적을 소|束묶을 속|免면할 면|重무거울 중|敄힘쓸 무|朕나 짐|埶심을 예|堇진흙 근|厲갈 려|匕비수 비|匸감출 혜|品물건 품|十열 십|尃펼 부|卜점 복|皀고소할 급|卩병부 절|厂언덕 엄|日날 일|子아들 자|泉샘 천|猒물릴 염|又또 우|尗콩 숙|耳귀 이|勹쌀 포|丁고무래 정|亼모을 집|冂멀 경|一한 일|夕저녁 석|土흙 토|尹다스릴 윤|今이제 금|五다섯 오|牛소 우|未아닐 미|乎어조사 호|戌개 술|衣옷 의|吅부르짖을 훤|折꺾을 절|庚별 경|隹새 추|門문 문|戶집 호|攵칠 복|帝임금 제|宣베풀 선|烏까마귀 오|壴악기 이름 주|加더할 가|尙오히려 상|旨뜻 지|華빛날 화|肅엄숙할 숙|斯이 사|敢감히 감|爵벼슬 작|囗에운담 위|大큰 대|古예 고|或혹 혹|員인원 원|才재주 재|从좇을 종|亘뻗칠 긍|里마을 리|幸다행 행|丸둥글 환|垚흙 높을 요|兀우뚝할 올|時때 시|鹿사슴 록|竟마침내 경|隊무리 대|黑검을 흑|嗇아낄 색|辟임금 벽|雍화할 옹|亶믿음 단|厭싫어할 염|褱품을 회|弓활 궁|女여자 녀|生날 생|幵평평할 견|吳성씨 오|帚비 추|蚩어리석을 치|乚숨을 은|宀집 면|耂늙을 로|皿그릇 명|瓜오이 과|亥돼지 해|系맬 계|享누릴 향|乇부탁할 탁|示보일 시|疋발 소|夗누워 뒹굴 원|且또 차|各각각 각|有있을 유|豕돼지 시|佰일백 백|祭제사 제|貫꿸 관|心마음 심|番차례 번|萈뿔 가는 산양 환|玉구슬 옥|缶장군 부|身몸 신|道길 도|尸주검 시|毛털 모|句글귀 구|并아우를 병|幷아우를 병|復회복할 복|尾꼬리 미|蜀나라 이름 촉|山메 산|支지탱할 지|厈언덕 한|夆끌 봉|宗마루 종|僉다 첨|領거느릴 령|戲놀 희|巾수건 건|凡무릇 범|莫없을 막|幺작을 요|广집 엄|氐근본 저|付줄 부|廿스물 입|用쓸 용|兼겸할 겸|發필 발|黃누를 황|玄검을 현|長길 장|爾너 이|彳조금 걸을 척|皮가죽 피|主주인 주|寺절 사|余나 여|巠물줄기 경|走달릴 주|止그칠 지|卸풀 사|复갈 복|悳큰 덕|育기를 육|己몸 기|刃칼날 인|亡망할 망|天하늘 천|忄마음 심|夬터놓을 쾌|田밭 전|血피 혈|因인할 인|共한가지 공|兌바꿀 태|弟아우 제|每매양 매|串꿸 관|妻아내 처|靑푸를 청|叀오로지 전|亞버금 아|相서로 상|則법칙 칙|衍넓을 연|兪대답할 유|音소리 음|鬼귀신 귀|倉곳집 창|原언덕 원|茲이 자|斬벨 참|動움직일 동|虍범의 문채 호|思생각 사|欲하고자 할 욕|粦도깨비불 린|單홑 단|賴의뢰할 뢰|戈창 과|廾받들 공|虛빌 허|方모 방|斤도끼 근|冊책 책|扌손 수|犮달릴 발|丞정승 승|受받을 수|手손 수|罙깊을 심|奄문득 엄|癸북방 계|是옳을 시|昜볕 양|耑시초 단|喿울 소|與더불 여|正바를 정|求구할 구|苟진실로 구|高높을 고|攴칠 복|啇밑동 적|婁끌 루|其그 기|亲친할 친|旡목멜 기|召부를 소|安편안 안|聿붓 율|並나란히 병|京서울 경|知알 지|者놈 자|爰이에 원|堯요임금 요|翟꿩 적|曰가로 왈|公공평할 공|冘머뭇거릴 유|矛창 모|甲갑옷 갑|艮그칠 간|兆조 조|同한가지 동|吾나 오|利이로울 리|卓높을 탁|風바람 풍|林수풀 림|盾방패 순|亟빠를 극|票표 표|區구분할 구|尌세울 주|喬높을 교|幾몇 기|賣팔 매|雚황새 관|欠하품 흠|哥노래 가|厤책력 력|朱붉을 주|戔쌓일 전|杀죽일 살|殳몽둥이 수|比견줄 비|必반드시 필|气기운 기|米쌀 미|氵물 수|干방패 간|及미칠 급|屯진칠 둔|㐱숱 많을 진|兄형 형|水물 수|去갈 거|舌혀 설|孚미쁠 부|步걸음 보|夜밤 야|炎불꽃 염|昆맏 곤|青푸를 청|曷어찌 갈|奏아뢸 주|胡오랑캐 호|甚심할 심|奚어찌 해|昷어질 온|烕멸할 멸|骨뼈 골|魚물고기 어|寅범 인|絜헤아릴 혈|登오를 등|間사이 간|睪엿볼 역|廉청렴할 렴|齊가지런할 제|寫베낄 사|久오랠 구|火불 화|巛개미허리 천|灬불 화|肰개고기 연|昭밝을 소|能능할 능|孰누구 숙|勿말 물|犭개 견|孟맏 맹|苗모 묘|酋우두머리 추|袁옷 길 원|蒦자 확|⺩구슬 옥|珏쌍옥 각|英꽃부리 영|亠돼지해머리 두|畾밭 사이 뢰|宜마땅 의|疒병들 녁|矢화살 시|丙남녘 병|夷오랑캐 이|甬길 용|尞횃불 료|癶걸을 발|豆콩 두|交사귈 교|成이룰 성|次버금 차|目눈 목|丏가릴 면|民백성 민|牟소 우는 소리 모|垂드리울 수|詹이를 첨|引끌 인|巨클 거|石돌 석|开평평할 견|乏모자랄 핍|隺고상할 각|礻보일 시|申펼 신|司맡을 사|彔나무 새길 록|咼입 비뚤어질 와|豊예도 례|斗말 두|舀퍼낼 요|尤더욱 우|責꾸짖을 책|歲해 세|穴구멍 혈|牙어금니 아|躬몸 궁|規법 규|竹대 죽|夭일찍 죽을 요|⺼육달 월|巫무당 무|官벼슬 관|前앞 전|即곧 즉|筑악기 이름 축|曹무리 조|康편안 강|糸실 사|勺구기 작|文글월 문|內안 내|冬겨울 동|吉길할 길|色빛 색|充채울 충|奇기이할 기|臤굳을 간|從좇을 종|敏민첩할 민|算셈 산|韱산부추 섬|罒그물 망|非아닐 비|直곧을 직|維벼리 유|羊양 양|丑소 축|君임금 군|我나 아|羔새끼 양 고|美아름다울 미|羽깃 우|光빛 광|耒가래 뢰|井우물 정|殸소리 성|几안석 궤|爻사귈 효|匈오랑캐 흉|要요긴할 요|胃밥통 위|藏감출 장|臣신하 신|人사람 인|自스스로 자|萑풀 많을 추|臼절구 구|弗아닐 불|艹풀 초|之갈 지|介낄 개|化될 화|氾넘칠 범|如같을 여|旬열흘 순|早이를 조|刑형벌 형|何어찌 하|壯장할 장|匊움킬 국|采캘 채|卒마칠 졸|洛물 이름 락|保지킬 보|枼나뭇잎 엽|死죽을 사|冡덮어쓸 몽|盍덮을 합|焦탈 초|溥넓을 부|廌해태 치|新새 신|臧착할 장|云이를 운|樂즐길 락|闌가로막을 란|処곳 처|业업 업|虫벌레 훼|它다를 타|行다닐 행|韋가죽 위|角뿔 각|甫클 보|制절제할 제|襾덮을 아|夫지아비 부|見볼 견|監볼 감|川내 천|午낮 오|此이 차|出날 출|周두루 주|某아무 모|虐모질 학|冓짤 구|翏높이 날 료|戠찰흙 시|䜌어지러울 련|雔새 한 쌍 수|襄도울 양|予나 여|象코끼리 상|豸발 없는 벌레 치|皃모양 모|分나눌 분|戎병장기 융|易바꿀 역|戉도끼 월|肖닮을 초|足발 족|沓겹칠 답|車수레 거|軍군사 군|辡따질 변|辰별 진|曲굽을 곡|辶쉬엄쉬엄 갈 착|失잃을 실|朮차조 출|亦또 역|呈드릴 정|斿깃발 유|首머리 수|犀무소 서|貴귀할 귀|敫노래할 교|萬일만 만|睘놀라서 볼 경|貌모양 모|北북녘 북|⻏고을 읍|良어질 량|芻꼴 추|酉닭 유|殹앓는 소리 예|霝비 올 령|釆분별할 변|帛비단 백|咸다 함|呂법칙 려|活살 활|阝언덕 부|夅내릴 강|侌그늘 음|東동녘 동|匋질그릇 도|臽함정 함|离떠날 리|雨비 우|彐돼지머리 계|路길 로|革가죽 혁|麻삼 마|鄕시골 향|頁머리 혈|彦선비 언|雇품 팔 고|食밥 식|反돌이킬 반|包쌀 포|馬말 마|鬥싸울 투|市저자 시|鳥새 조|江강 강|占점령할 점';
-const MOYANG_PREFIX = '모양자:';
-const MOYANG_SHOW = { '⺼': '月', '⺩': '王', '⻏': '阝' };   // 부수 전용 글자는 흔한 모양으로 보여줌
-const MOYANG_UNDO = 'hanja_moyang_undo';
-let moyangTab = null;
-function moyangTables() {
-  if (!moyangTab) {
-    const D = new Map(), C = new Map();
-    MOYANG_D.split(' ').forEach(e => { const a = Array.from(e); D.set(a[0], a.slice(1)); });
-    MOYANG_C.split('|').forEach(e => { const a = Array.from(e); C.set(a[0], a.slice(1).join('')); });
-    moyangTab = { D, C };
-  }
-  return moyangTab;
-}
-const moyangKey = h => str(h).trim().normalize('NFKC');
-function moyangLine(h) {
-  const { D, C } = moyangTables();
-  const parts = D.get(moyangKey(h));
-  if (!parts) return '';
-  const list = [];
-  parts.forEach(c => { const x = list.find(y => y[0] === c); if (x) x[1]++; else list.push([c, 1]); });
-  return MOYANG_PREFIX + ' ' + list.map(([c, n]) => `${MOYANG_SHOW[c] || c}(${C.get(c) || '?'})${n > 1 ? ' ×' + n : ''}`).join(' + ');
-}
-const isMoyangLine = t => t.trim().startsWith(MOYANG_PREFIX);
-// 모드별 새 힌트: fill 빈 힌트만 · add 기존 힌트 아래에 (모양자 줄이 있으면 그 줄만 새로) · all 모두 바꾸기 · del 모양자 줄 지우기
-function moyangNewHint(old, line, mode) {
-  old = str(old);
-  if (mode === 'del') return old.split('\n').filter(t => !isMoyangLine(t)).join('\n').trim();
-  if (!line) return old;
-  if (mode === 'all') return line;
-  if (!old.trim()) return line;
-  if (mode === 'fill') return old;
-  const lines = old.split('\n');
-  const i = lines.findIndex(isMoyangLine);
-  if (i >= 0) lines[i] = line; else lines.push(line);
-  return lines.join('\n');
-}
-function moyangSetHint(k, hint) {
-  (groupMap().get(k) || []).forEach(x => {
-    if (isOrd(x)) return;
-    x.hint = hint;
-    const ta = document.getElementById(`edit-hint-${x.id}`);
-    if (ta && document.activeElement !== ta) { ta.value = hint; autoGrow(ta); }
-  });
-}
-function moyangApply(keys, mode) {
-  const G = groupMap(), changes = [];
-  keys.forEach(k => {
-    const ws = (G.get(k) || []).filter(x => !isOrd(x));
-    if (!ws.length) return;
-    const old = str(ws[0].hint);
-    const nu = moyangNewHint(old, moyangLine(k), mode);
-    if (nu !== old) { changes.push([k, old, nu]); moyangSetHint(k, nu); }
-  });
-  if (!changes.length) return 0;
-  try { localStorage.setItem(MOYANG_UNDO, JSON.stringify({ at: Date.now(), items: changes })); } catch (e) {}
-  saveToStorage();
-  hlRender();
-  return changes.length;
-}
-// 마지막 작업 되돌리기: 그 뒤에 직접 고친 힌트는 건드리지 않음
-function moyangUndo() {
-  let u = null;
-  try { u = JSON.parse(localStorage.getItem(MOYANG_UNDO) || 'null'); } catch (e) {}
-  if (!u || !u.items || !u.items.length) return notify('되돌릴 작업이 없어요');
-  const G = groupMap();
-  let n = 0, kept = 0;
-  u.items.forEach(([k, old, nu]) => {
-    const ws = (G.get(k) || []).filter(x => !isOrd(x));
-    if (!ws.length) return;
-    if (str(ws[0].hint) !== nu) { kept++; return; }
-    moyangSetHint(k, old); n++;
-  });
-  localStorage.removeItem(MOYANG_UNDO);
-  if (n) { saveToStorage(); hlRender(); }
-  notify(`힌트 ${n}자를 되돌렸어요` + (kept ? ` · 그 뒤에 직접 고친 ${kept}자는 그대로 뒀어요` : ''));
-}
-// 새로 추가된 한자: 같은 한자 묶음의 힌트가 비어 있을 때만 모양자를 넣음 (기존 힌트는 절대 건드리지 않음)
-const moyangAutoOn = () => localStorage.getItem('hanja_moyang_auto') !== 'off';
-function setMoyangAuto(on) {
-  localStorage.setItem('hanja_moyang_auto', on ? 'on' : 'off');
-  const cb = document.getElementById('moyang-auto-cb');
-  if (cb) cb.checked = on;
-}
-function moyangAuto(newWords) {
-  if (!moyangAutoOn() || !newWords || !newWords.length) return 0;
-  invalidateGroups();
-  const G = groupMap();
-  let n = 0;
-  [...new Set(newWords.filter(w => !isOrd(w)).map(hkey))].forEach(k => {
-    const ws = (G.get(k) || []).filter(x => !isOrd(x));
-    if (!ws.length || ws.some(x => str(x.hint).trim())) return;
-    const line = moyangLine(k);
-    if (line) { ws.forEach(x => x.hint = line); n++; }
-  });
-  return n;
-}
-
-async function moyangToHints() {
-  const sc = hlScope();
-  const sel = document.getElementById('hl-source');
-  const scopeName = sel.value ? sel.options[sel.selectedIndex].text : '전체 범위';
-  const words = wordList.filter(w => !isOrd(w) && (!sc.srcs || sc.srcs.includes(w.source)));
-  const keys = [...new Set(words.map(hkey))];
-  let undo = null;
-  try { undo = JSON.parse(localStorage.getItem(MOYANG_UNDO) || 'null'); } catch (e) {}
-  if (!keys.length && !undo) return uiAlert('이 범위에는 한자가 없어요.', '모양자 → 힌트');
-  const G = groupMap();
-  const hintOf = k => str(((G.get(k) || []).find(x => !isOrd(x)) || {}).hint);
-  const able = keys.filter(k => moyangLine(k));
-  const filled = able.filter(k => hintOf(k).trim());
-  const hasLine = keys.filter(k => hintOf(k).split('\n').some(isMoyangLine));
-  const empty = able.length - filled.length;
-  const msg = `${scopeName} · 한자 ${keys.length}자\n` +
-    `모양자를 넣을 수 있는 한자: ${able.length}자\n` +
-    `  └ 힌트가 비어 있음 ${empty}자 · 이미 힌트 있음 ${filled.length}자\n` +
-    (keys.length - able.length ? `상형자 등 ${keys.length - able.length}자는 모양자 없이 그대로 둬요.\n` : '') +
-    `\n같은 한자는 다른 범위에서도 힌트가 함께 바뀌어요.` +
-    `\n새로 추가하는 한자 자동으로 넣기: ${moyangAutoOn() ? '켜짐' : '꺼짐'}`;
-  const buttons = [];
-  if (able.length) {
-    buttons.push({ label: `빈 힌트에만 넣기 (${empty}자)`, value: 'fill', style: 'primary' });
-    buttons.push({ label: '기존 힌트 아래에 덧붙이기', value: 'add', style: 'outline' });
-    buttons.push({ label: '힌트를 모두 모양자로 바꾸기', value: 'all', style: 'danger' });
-  }
-  if (hasLine.length) buttons.push({ label: `넣은 모양자 줄 지우기 (${hasLine.length}자)`, value: 'del', style: 'outline' });
-  if (undo && undo.items && undo.items.length) buttons.push({ label: `마지막 작업 되돌리기 (${undo.items.length}자)`, value: 'undo', style: 'outline' });
-  buttons.push({ label: moyangAutoOn() ? '새 한자 자동으로 넣기 끄기' : '새 한자 자동으로 넣기 켜기', value: 'auto', style: 'outline' });
-  buttons.push({ label: '취소', value: false, style: 'outline', cancel: true });
-  const mode = await uiDialog({ title: '모양자 → 힌트', message: msg, buttons });
-  if (!mode) return;
-  if (mode === 'auto') { setMoyangAuto(!moyangAutoOn()); return notify(`새 한자에 모양자 힌트 자동으로 넣기: ${moyangAutoOn() ? '켜짐' : '꺼짐'}`); }
-  if (mode === 'undo') return moyangUndo();
-  if (mode === 'all' && filled.length) {
-    const ok = await uiConfirm({ title: '힌트를 모두 바꿀까요?', message: `이미 있던 힌트 ${filled.length}자가 지워지고 모양자 한 줄만 남아요.\n(바로 뒤에 '마지막 작업 되돌리기'로 되돌릴 수 있어요)`, ok: '모두 바꾸기', danger: true });
-    if (!ok) return;
-  }
-  const n = moyangApply(mode === 'del' ? hasLine : able, mode);
-  if (!n) return notify(mode === 'fill' ? '힌트가 빈 한자가 없어요' : '바뀐 힌트가 없어요');
-  const what = { fill: '빈 힌트에 모양자를 넣었어요', add: '힌트에 모양자를 덧붙였어요', all: '힌트를 모양자로 바꿨어요', del: '모양자 줄을 지웠어요' }[mode];
-  notify(`${what} (${n}자)`, { action: { label: '되돌리기', run: moyangUndo }, duration: 9000 });
 }
 
 let hlSearchTimer = null;
