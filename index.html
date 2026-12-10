@@ -854,6 +854,22 @@
   .hjd-head em { display: block; font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
   .hjd-hint { margin-top: 10px; font-size: 0.9rem; font-weight: 600; line-height: 1.55; color: var(--text); }
   .hjd-hint.none { color: var(--text-muted); }
+  .sentence-header .sh-tl { margin-top: 8px; padding: 8px 10px; gap: 2px !important; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); line-height: 1.5; background: var(--card); }
+  .sentence-header .sh-tl b { margin-right: 6px; font-size: 0.72rem; font-weight: 800; color: var(--primary); }
+  .os-hj { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); cursor: pointer; }
+  .os-hj span { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); }
+  .os-hj b { font-size: 1.15rem; font-weight: 500; color: var(--text); }
+  .os-hj i { font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+  .os-hj.hide i { color: transparent; background: var(--border); border-radius: 4px; }
+  #quiz-ex-text .ex-tl { margin-top: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+  .ui-dialog-html { margin: 4px 0 14px; max-height: 52vh; overflow-y: auto; }
+  .mg-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border); cursor: pointer; text-align: left; }
+  .mg-row:last-child { border-bottom: 0; }
+  .mg-row input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .mg-row b { font-weight: 800; color: var(--text); }
+  .mg-row .mg-arrow { color: var(--text-muted); margin: 0 4px; }
+  .mg-row small { display: block; margin-top: 3px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+  .mg-empty { padding: 12px 2px; font-size: 0.88rem; color: var(--text-muted); }
   .ex-link, .sh-link { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(49,130,246,0.12); color: var(--primary); font-size: 0.7rem; font-weight: 800; vertical-align: middle; letter-spacing: 0; }
   .rv-ord .rv-sent { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.5; word-break: keep-all; }
   .rv-ord .rv-tl { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
@@ -1079,6 +1095,15 @@
       <textarea id="input-text" placeholder="예시)&#10;心|마음 심|사자소학 1강|父生我身하시고..."></textarea>
       <label class="plan-opt" style="padding-top:0;"><input type="checkbox" id="moyang-auto-cb" onchange="setMoyangAuto(this.checked)"> 새 한자에 모양자 힌트 자동으로 넣기 <span style="color:var(--text-muted); font-size:0.8rem;">(힌트가 비어 있는 한자만)</span></label>
       <button class="btn-primary" style="margin-bottom:0;" onclick="saveNewWords()">입력 저장</button>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-title">순서 문장과 한자를 한 범위로</div>
+      <p style="font-size: 0.9rem; color:var(--text-muted); margin-top:0; line-height:1.55;">순서 범위를, 그 문장이 예문으로 들어 있는 한자 범위에 합쳐요. 합친 범위는 <b>문장 바로 뒤에 그 문장의 한자</b>가 오고, 세트도 문장 묶음으로 나뉘어요. 고른 세트로 한자 퀴즈·순서 퀴즈를 둘 다 할 수 있어요.<br>새 순서 문장을 넣을 때 범위 이름을 한자 범위와 똑같이 쓰면 처음부터 합쳐져요.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" style="margin:0; flex:1; min-width:180px;" onclick="openMergeTool()">짝 찾아 합치기</button>
+        <button class="btn-outline" style="margin:0; flex:1; min-width:180px;" onclick="openUnmergeTool()">합친 범위 다시 나누기</button>
+      </div>
     </div>
 
     <div style="margin-top: 60px; text-align: right; border-top: 1px dashed var(--border); padding-top: 24px;">
@@ -1311,7 +1336,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.09-4';
+const APP_VERSION = '2026.12.09-5';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1513,8 +1538,52 @@ function reindexNumbers() {
       if(a.hidden === b.hidden) return (a.num || 0) - (b.num || 0);
       return a.hidden ? 1 : -1;
     });
-    list.forEach((w, idx) => w.num = idx + 1);
+    const vis = list.filter(w => !w.hidden), hid = list.filter(w => w.hidden);
+    [...arrangeMixed(vis), ...hid].forEach((w, idx) => w.num = idx + 1);
   });
+}
+// 문장 키: 한자만 남겨 비교 (띄어쓰기·문장부호 차이 무시)
+function sentKey(t) {
+  const k = str(t).replace(/[^㐀-鿿豈-﫿]/g, '');
+  return k || str(t).trim();
+}
+// 순서 문장과 한자가 같은 범위에 있으면: 문장 바로 뒤에 그 문장의 한자(예문이 같은 한자)가 오도록 배열
+function arrangeMixed(list) {
+  const ords = list.filter(isOrd);
+  if (!ords.length || ords.length === list.length) return list;
+  const byKey = new Map();
+  ords.forEach(o => { const k = sentKey(o.hanja); if (k && !byKey.has(k)) byKey.set(k, o); });
+  const members = new Map(), owner = new Map();
+  list.forEach(w => {
+    if (isOrd(w)) return;
+    const o = byKey.get(sentKey(w.ex));
+    if (!o) return;
+    owner.set(w, o);
+    if (!members.has(o)) members.set(o, []);
+    members.get(o).push(w);
+  });
+  const out = [], placed = new Set();
+  const putUnit = o => { if (placed.has(o)) return; out.push(o); placed.add(o); (members.get(o) || []).forEach(h => { out.push(h); placed.add(h); }); };
+  list.forEach(w => {
+    if (placed.has(w)) return;
+    if (isOrd(w)) putUnit(w);
+    else if (owner.has(w)) putUnit(owner.get(w));
+    else { out.push(w); placed.add(w); }
+  });
+  return out;
+}
+// 범위 안에서 종류별 번호 (한자는 한자끼리, 문장은 문장끼리 1, 2, 3…)
+let dispNumCache = null;
+function dispNum(w) {
+  if (!dispNumCache || dispNumCache.sig !== wordList.length) {
+    const map = new Map(), cnt = new Map();
+    [...wordList].sort((a, b) => (a.num || 0) - (b.num || 0)).forEach(x => {
+      const k = x.source + (isOrd(x) ? '\u0001o' : '\u0001h');
+      const n = (cnt.get(k) || 0) + 1; cnt.set(k, n); map.set(x.id, n);
+    });
+    dispNumCache = { sig: wordList.length, map };
+  }
+  return dispNumCache.map.get(w.id) || w.num;
 }
 
 function persistLocal() {
@@ -1524,7 +1593,7 @@ function persistLocal() {
 
 // 데이터가 바뀔 때마다 호출 (기존 코드와 동일한 이름 유지)
 function saveToStorage() {
-  ordSentIdx = null;
+  ordSentIdx = null; dispNumCache = null;
   reindexNumbers();
   persistLocal();
   markDirty();
@@ -2256,11 +2325,13 @@ function applyGroups(chosen, { doUpdate, doTomb, saveRules }) {
 
   touched.forEach(src => {
     const list = wordList.filter(w => w.source === src);
+    const hasOrd = list.some(isOrd);
     list.sort((a, b) => {
+      if (hasOrd) return (a.num || 0) - (b.num || 0);   // 문장과 함께 있는 범위는 지금 순서 유지 (새 한자는 맨 뒤 → 저장할 때 자기 문장 뒤로)
       const ao = a.extOrder, bo = b.extOrder;
-      if (ao !== null && bo !== null) return ao - bo;
-      if (ao !== null) return -1;
-      if (bo !== null) return 1;
+      if (ao != null && bo != null) return ao - bo;
+      if (ao != null) return -1;
+      if (bo != null) return 1;
       return (a.num || 0) - (b.num || 0);
     });
     list.forEach((w, i) => w.num = i + 1);
@@ -2364,7 +2435,7 @@ const notify = (text, opts) => showToast(text, opts);
 
 // 앱 안 대화상자 (브라우저 기본 경고창 대신)
 // buttons: [{ label, value, style: 'primary'|'danger'|'outline' }], input: { placeholder } 이면 입력칸 포함
-function uiDialog({ title = '', message = '', buttons = [{ label: '확인', value: true, style: 'primary' }], input = null, dismissible = true }) {
+function uiDialog({ title = '', message = '', buttons = [{ label: '확인', value: true, style: 'primary' }], input = null, dismissible = true, html = '', collect = null }) {
   return new Promise(resolve => {
     const bg = document.createElement('div');
     bg.className = 'ui-dialog-bg';
@@ -2372,6 +2443,7 @@ function uiDialog({ title = '', message = '', buttons = [{ label: '확인', valu
       <div class="ui-dialog" role="dialog" aria-modal="true">
         ${title ? `<div class="ui-dialog-title">${esc(title)}</div>` : ''}
         ${message ? `<div class="ui-dialog-msg">${esc(message)}</div>` : ''}
+        ${html ? `<div class="ui-dialog-html">${html}</div>` : ''}
         ${input ? `<input type="text" class="ui-dialog-input" placeholder="${esc(input.placeholder || '')}" value="${esc(input.value || '')}" autocomplete="off">` : ''}
         <div class="ui-dialog-btns ${buttons.length > 2 || buttons.some(b => b.label.length > 9) ? 'stack' : ''}">
           ${buttons.map((b, i) => `<button data-i="${i}" class="btn-${b.style || 'outline'}">${esc(b.label)}</button>`).join('')}
@@ -2380,6 +2452,7 @@ function uiDialog({ title = '', message = '', buttons = [{ label: '확인', valu
     document.body.appendChild(bg);
     const inputEl = bg.querySelector('.ui-dialog-input');
     const close = (v) => {
+      if (collect && v) v = { value: v, data: collect(bg) };
       bg.classList.add('closing');
       setTimeout(() => bg.remove(), 160);
       document.removeEventListener('keydown', onKey, true);
@@ -2583,6 +2656,26 @@ function ordSentIndex() {
   ordSentIdx = { sig: wordList.length, map };
   return map;
 }
+// 문장 키 → 순서 문장
+function ordOfKey(k) {
+  if (!k) return null;
+  ordSentIndex();
+  if (!ordSentIdx.byKey) {
+    ordSentIdx.byKey = new Map();
+    wordList.filter(isOrd).sort((a, b) => (a.hidden - b.hidden) || (a.num - b.num)).forEach(o => { const kk = sentKey(o.hanja); if (!ordSentIdx.byKey.has(kk)) ordSentIdx.byKey.set(kk, o); });
+  }
+  return ordSentIdx.byKey.get(k) || null;
+}
+// 순서 문장의 한자: 예문이 이 문장인 한자 (같은 범위 먼저), 없으면 문장 속 글자로 찾음
+function hanjaOfSentence(o) {
+  const k = sentKey(o.hanja);
+  const ws = wordList.filter(w => !isOrd(w) && !w.hidden && sentKey(w.ex) === k)
+    .sort((a, b) => ((a.source !== o.source) - (b.source !== o.source)) || (a.num - b.num));
+  const seen = new Set(), out = [];
+  ws.forEach(w => { if (!seen.has(w.hanja)) { seen.add(w.hanja); out.push(w); } });
+  if (out.length) return out;
+  return ordHanjaMeans(o.hanja).filter(x => x.w).map(x => x.w);
+}
 function linkedSentences(w) {
   const h = str(w.hanja).trim();
   if (!h || isOrd(w)) return [];
@@ -2604,8 +2697,8 @@ function groupBySentence(list, merge = false, link = false) {
   let prev = null, cur = null;
   list.forEach(item => {
     const ex = link && !isOrd(item) ? exOf(item) : { text: item.ex || '', linked: false };
-    const text = isOrd(item) ? '\u0001' + item.id : ex.text;
-    const label = isOrd(item) ? item.hanja : text;
+    const text = isOrd(item) ? sentKey(item.hanja) : (ex.text ? sentKey(ex.text) : '');
+    const label = isOrd(item) ? item.hanja : ex.text;
     let k;
     if (merge) {
       k = 'm:' + text;
@@ -2618,6 +2711,7 @@ function groupBySentence(list, merge = false, link = false) {
       }
       k = cur;
     }
+    if (isOrd(item)) labels[k] = item.hanja;   // 문장이 있으면 문장 원문을 제목으로
     groups[k].push(item);
     if (ex.linked) linkedN[k] = (linkedN[k] || 0) + 1; else realN[k] = (realN[k] || 0) + 1;
   });
@@ -2682,9 +2776,12 @@ function buildSourceCard(src, sIdx, lastChecked) {
   card.className = 'src-card';
   const multi = sets.length > 1;
   const isOrdSrc = activeWords.every(isOrd);
+  const nOrd = activeWords.filter(isOrd).length;
+  const isMixed = nOrd > 0 && !isOrdSrc;
   const unit = isOrdSrc ? '문장' : '단어';
-  const tagHTML = isOrdSrc ? '<span class="src-tag">순서</span>' : '';
-  const meta = multi ? `${activeWords.length}${unit} · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : `${activeWords.length}${unit}`;
+  const tagHTML = isOrdSrc ? '<span class="src-tag">순서</span>' : isMixed ? '<span class="src-tag">문장+한자</span>' : '';
+  const countTxt = ws => { const o = ws.filter(isOrd).length; return isMixed ? `문장 ${o} · 한자 ${ws.length - o}` : `${ws.length}${unit}`; };
+  const meta = multi ? `${countTxt(activeWords)} · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : countTxt(activeWords);
 
   if (!multi) {
     const ids = sets[0].words.map(w => w.id).join(',');
@@ -2713,7 +2810,7 @@ function buildSourceCard(src, sIdx, lastChecked) {
       <label class="src-set">
         <input type="checkbox" class="source-cb child-cb-${safeSrc}" value="${ids}" ${isChecked ? 'checked' : ''} onchange="checkParentState('${safeSrc}'); saveCheckedState();">
         <span class="src-set-name">${setObj.name ? esc(setObj.name) : `세트 ${setIdx + 1}`}</span>
-        <span class="src-set-meta">${sentenceRange} · ${setObj.count}${unit}</span>
+        <span class="src-set-meta">${sentenceRange} · ${isMixed ? `한자 ${setObj.words.filter(w => !isOrd(w)).length}` : countTxt(setObj.words)}</span>
       </label>`;
   });
   const partial = someChecked && !allChecked;
@@ -2750,7 +2847,7 @@ const searchMatch = (w, q) => {
 function manageRowHTML(item) {
   return `
          <li class="study-card manage-row${item.hidden ? ' is-hidden' : ''}" id="edit-row-${item.id}">
-           <div class="mr-num">${item.num}</div>
+           <div class="mr-num">${dispNum(item)}</div>
            ${isOrd(item) ? '' : `<input type="text" class="mr-hanja" id="edit-hanja-${item.id}" value="${esc(item.hanja)}" onchange="updateWord(${item.id})" aria-label="한자">`}
            <div class="mr-fields">
              ${isOrd(item) ? `<input type="text" class="mr-sent" id="edit-hanja-${item.id}" value="${esc(item.hanja)}" onchange="updateWord(${item.id})" aria-label="원문">` : ''}
@@ -2808,6 +2905,7 @@ async function renameScope() {
   wordList.forEach(w => { if(w.source === oldSrc) { w.source = newSrc; updatedCount++; } });
   const sp = getSplit(oldSrc);
   if (sp) { putSplit(oldSrc, null); if (!getSplit(newSrc)) putSplit(newSrc, sp); }
+  const mg = getMerges(); if (mg[oldSrc]) { if (!mg[newSrc]) mg[newSrc] = mg[oldSrc]; delete mg[oldSrc]; putMerges(mg); }
   renameSrcInFolders(oldSrc, newSrc);
   const rules = getRules();
   Object.values(rules).forEach(r => { if (r.target === oldSrc) r.target = newSrc; r.exclude = (r.exclude || []).map(x => x === oldSrc ? newSrc : x); });
@@ -2982,7 +3080,7 @@ function renderWrongNotes() {
       }
       html += `
         <li class="study-card rv-item">
-          <div class="study-num">${item.num}${meter}</div>
+          <div class="study-num">${dispNum(item)}${meter}</div>
           <div class="study-hanja rv-hanja">${esc(item.hanja)}</div>
           <div class="study-info-area">
             <div class="rv-mean">${esc(item.mean)}</div>
@@ -3003,7 +3101,7 @@ function renderWrongNotes() {
       const tl = ordLines(item.mean)[0];
       html += `
         <li class="study-card rv-item rv-ord">
-          <div class="study-num">${item.num}</div>
+          <div class="study-num">${dispNum(item)}</div>
           <div class="study-info-area">
             <div class="rv-sent">${esc(item.hanja)}</div>
             ${item.wrongMean ? `<div class="rv-badges"><span class="chip chip-mean">순서 틀림</span></div>` : ''}
@@ -3064,6 +3162,7 @@ function setAllStudyState(state) {
   document.querySelectorAll('#study-list-container ' + targetClass).forEach(el => {
     if (state === 1) el.classList.add('state-1'); else el.classList.remove('state-1');
   });
+  document.querySelectorAll('#study-list-container .os-hj').forEach(el => el.classList.toggle('hide', state === 1));
 }
 
 function handleStudyClick(event, el) { el.classList.toggle('state-1'); }
@@ -3136,13 +3235,15 @@ function startStudy() {
   groupKeys.forEach(key => {
     const groupDiv = document.createElement('div');
     groupDiv.className = 'sentence-group';
-    let html = labels[key] ? `<div class="sentence-header">${esc(labels[key])}${linked.has(key) ? `<span class="sh-link">순서 문장</span>` : ''}</div>`
+    const so = labels[key] ? ordOfKey(sentKey(labels[key])) : null;
+    const tl = so ? ordLines(so.mean) : [];
+    let html = labels[key] ? `<div class="sentence-header${so ? ' has-ord' : ''}">${esc(labels[key])}${linked.has(key) ? `<span class="sh-link">순서 문장</span>` : ''}${tl.length ? `<div class="sh-tl study-mean${isHanjaMode ? ' state-1' : ''}" onclick="handleStudyClick(event, this)">${tl.map(([lab, t]) => `<div>${lab ? `<b>${esc(lab)}</b>` : ''}${esc(t)}</div>`).join('')}</div>` : ''}</div>`
              : (!sequential && key === NOEX && groupKeys.length > 1) ? `<div class="sentence-header no-ex">예문 없는 한자</div>` : '';
     html += '<ul class="study-list">';
     groups[key].forEach(item => {
       html += `
         <li class="study-card">
-          <div class="study-num">${useNum ? item.num : ++no}</div>
+          <div class="study-num">${useNum ? dispNum(item) : ++no}</div>
           <div class="study-hanja ${!isHanjaMode ? 'state-1' : ''}" onclick="handleStudyClick(event, this)">${esc(item.hanja)}</div>
           <div class="study-info-area">
             <div class="study-mean ${isHanjaMode ? 'state-1' : ''}" onclick="handleStudyClick(event, this)">
@@ -3515,7 +3616,9 @@ function showAnswer() {
   
   const exDisplay = document.getElementById('quiz-ex-text');
   const ex = exOf(item);
-  if (ex.text) { exDisplay.style.display = 'block'; exDisplay.innerHTML = esc(ex.text) + (ex.linked ? LINK_TAG : ''); replayAnim(exDisplay, 'rise-in'); }
+  const exO = ex.text ? ordOfKey(sentKey(ex.text)) : null;
+  const exTl = exO ? ordLines(exO.mean)[0] : null;
+  if (ex.text) { exDisplay.style.display = 'block'; exDisplay.innerHTML = esc(ex.text) + (ex.linked ? LINK_TAG : '') + (exTl ? `<div class="ex-tl">${esc(exTl[1])}</div>` : ''); replayAnim(exDisplay, 'rise-in'); }
   else exDisplay.style.display = 'none';
   
   document.getElementById('quiz-hint-edit-area').style.display = 'flex';
@@ -4122,9 +4225,10 @@ function rangeUnits(words) {
 }
 function autoCuts(units, size = TARGET_CHUNK_SIZE) {
   const cuts = []; let n = 0;
+  const mixed = units.some(u => u.words.some(isOrd)) && units.some(u => u.words.some(w => !isOrd(w)));
   units.forEach((u, i) => {
     if (i > 0 && n >= size) { cuts.push(String(u.words[0].id)); n = 0; }
-    n += u.words.length;
+    n += mixed ? (u.words.filter(w => !isOrd(w)).length || 1) : u.words.length;
   });
   return cuts;
 }
@@ -4143,7 +4247,13 @@ function buildSets(src, words) {
     }
     cur.end = i + 1; cur.words.push(...u.words); cur.count += u.words.length;
   });
+  const mixed = words.some(isOrd) && words.some(w => !isOrd(w));
   sets.forEach(st => {
+    if (mixed) {
+      const ns = st.words.filter(isOrd).map(dispNum);
+      st.rangeLabel = !ns.length ? '문장 없음' : ns.length === 1 ? `문장 ${ns[0]}` : `문장 ${Math.min(...ns)}~${Math.max(...ns)}`;
+      return;
+    }
     st.rangeLabel = kind === 'sentence'
       ? (st.start === st.end ? `문장 ${st.start}` : `문장 ${st.start}~${st.end}`)
       : (st.start === st.end ? `${st.start}번` : `${st.start}~${st.end}번`);
@@ -4371,6 +4481,7 @@ function ordStudyHTML(list) {
           ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
           ${item.hint ? `<div class="os-notes">${esc(item.hint).replace(/\n/g, '<br>')}</div>` : ''}
         </div>
+        ${(() => { const hs = hanjaOfSentence(item); return hs.length ? `<div class="os-hj hide" onclick="this.classList.toggle('hide')">${hs.map(w => `<span><b>${esc(w.hanja)}</b><i>${esc([...new Set(meansOf(w).join(' / ').split(/\s*\/\s*/).filter(Boolean))].join(' / '))}</i></span>`).join('')}</div>` : ''; })()}
       </div>`;
   }).join('');
 }
@@ -4404,6 +4515,131 @@ function putFolders(list) {
   tombstones = tombstones.filter(x => !x.startsWith(FOLDER_PREFIX));
   if (list.length) tombstones.push(FOLDER_PREFIX + JSON.stringify({ list: list.map(f => ({ id: f.id, name: f.name, srcs: [...new Set(f.srcs)] })) }));
 }
+/* ---------- 순서 범위 ↔ 한자 범위 합치기 ----------
+   순서 범위의 문장이 예문으로 가장 많이 들어 있는 한자 범위를 짝으로 찾아, 문장을 그 범위로 옮김.
+   어느 순서 범위에서 왔는지는 __merge__|에 기억해 두고, 다시 나눌 때 원래 이름으로 돌려놓음 */
+const MERGE_PREFIX = '__merge__|';
+function getMerges() {
+  const t = tombstones.find(x => x.startsWith(MERGE_PREFIX));
+  try { return t ? JSON.parse(t.slice(MERGE_PREFIX.length)) || {} : {}; } catch (e) { return {}; }
+}
+function putMerges(m) {
+  tombstones = tombstones.filter(x => !x.startsWith(MERGE_PREFIX));
+  if (Object.keys(m).length) tombstones.push(MERGE_PREFIX + JSON.stringify(m));
+}
+function mergeCandidates() {
+  const srcs = [...new Set(wordList.map(w => w.source))];
+  const ordSrcs = srcs.filter(sr => { const ws = wordList.filter(w => w.source === sr); return ws.length && ws.every(isOrd); });
+  const byKey = new Map();   // 문장 키 → (한자 범위 → 한자 수)
+  wordList.forEach(w => {
+    if (isOrd(w)) return;
+    const k = sentKey(w.ex); if (!str(w.ex).trim() || !k) return;
+    if (!byKey.has(k)) byKey.set(k, new Map());
+    const m = byKey.get(k); m.set(w.source, (m.get(w.source) || 0) + 1);
+  });
+  const hanSrcs = new Set(wordList.filter(w => !isOrd(w)).map(w => w.source));
+  return ordSrcs.map(O => {
+    const sents = wordList.filter(w => w.source === O);
+    const score = new Map();
+    sents.forEach(o => (byKey.get(sentKey(o.hanja)) || new Map()).forEach((n, H) => {
+      const sc = score.get(H) || { sent: 0, words: 0 }; sc.sent++; sc.words += n; score.set(H, sc);
+    }));
+    let best = null;
+    score.forEach((sc, H) => { if (!best || sc.sent > best.sent || (sc.sent === best.sent && sc.words > best.words)) best = { H, ...sc }; });
+    // 예문으로 못 찾으면 이름으로 ('순서 2 부정부사' → '부정부사')
+    let H = best ? best.H : null;
+    if (!H) { const nm = O.replace(/^순서\s*\d*\s*[.·:-]?\s*/, '').trim(); if (nm && nm !== O && hanSrcs.has(nm)) H = nm; }
+    return H ? { O, H, ...planPair(O, H) } : { O, H: null, total: sents.length };
+  }).sort((a, b) => numSort(a.O, b.O));
+}
+// 한자 → 문장 연결 계획: 예문이 같은 문장, 예문이 빈 한자는 그 글자가 나오는 문장 (앞에서부터 차례로)
+function planPair(O, H) {
+  const sents = wordList.filter(w => w.source === O && isOrd(w)).sort((a, b) => a.num - b.num);
+  const keys = sents.map(o => sentKey(o.hanja));
+  const hanja = wordList.filter(w => w.source === H && !isOrd(w)).sort((a, b) => a.num - b.num);
+  let cur = 0, words = 0;
+  const linked = new Set(), fill = [];
+  hanja.forEach(w => {
+    if (str(w.ex).trim()) {
+      const i = keys.indexOf(sentKey(w.ex));
+      if (i >= 0) { cur = i; linked.add(i); words++; }
+      return;
+    }
+    const h = str(w.hanja).trim();
+    if (!h) return;
+    const i = keys.findIndex((k, j) => j >= cur && k.includes(h));
+    if (i < 0) return;
+    cur = i; linked.add(i); words++; fill.push([w, sents[i].hanja]);
+  });
+  return { sent: linked.size, total: sents.length, words, fill };
+}
+function mergePair(O, H) {
+  planPair(O, H).fill.forEach(([w, sent]) => { w.ex = sent; });   // 예문이 빈 한자는 그 문장을 예문으로
+  const sents = wordList.filter(w => w.source === O).sort((a, b) => a.num - b.num);
+  const hanja = wordList.filter(w => w.source === H && !isOrd(w));
+  // 문장 자리: 그 문장 한자 중 가장 앞 번호 바로 앞. 한자가 없는 문장은 앞 문장 바로 뒤
+  let last = 0;
+  sents.forEach(o => {
+    const k = sentKey(o.hanja);
+    const nums = hanja.filter(w => sentKey(w.ex) === k).map(w => w.num || 0);
+    o.num = nums.length ? Math.min(...nums) - 0.5 : last + 0.01;
+    last = o.num;
+    o.source = H;
+  });
+  putSplit(O, null); putSplit(H, null);
+  putFolders(getFolders().map(f => ({ ...f, srcs: f.srcs.filter(x => x !== O) })));
+  const m = getMerges(); m[H] = O; putMerges(m);
+}
+async function openMergeTool() {
+  const cands = mergeCandidates();
+  const ok = cands.filter(c => c.H);
+  const rows = ok.map((c, i) => `<label class="mg-row"><input type="checkbox" class="mg-cb" value="${i}" ${c.sent / c.total >= 0.5 ? 'checked' : ''}>
+      <div><b>${esc(c.O)}</b><span class="mg-arrow">→</span><b>${esc(c.H)}</b><small>${c.total}문장 중 ${c.sent}문장의 한자를 찾음 · 한자 ${c.words}개${c.fill.length ? ` (그중 ${c.fill.length}개는 예문이 비어 있어 글자로 찾음 → 그 문장을 예문으로 채움)` : ''}</small></div></label>`).join('');
+  const none = cands.filter(c => !c.H);
+  const html = (rows || '<div class="mg-empty">합칠 짝을 찾지 못했어요. 한자의 예문이 순서 문장과 같아야 짝을 찾을 수 있어요.</div>')
+    + (none.length ? `<div class="mg-empty">짝 없음: ${none.map(c => esc(c.O)).join(', ')}</div>` : '');
+  const r = await uiDialog({
+    title: '순서 문장과 한자 범위 합치기',
+    message: '체크한 순서 범위를 오른쪽 한자 범위에 합쳐요. 합친 범위의 세트는 문장 묶음 기준으로 새로 나눠지고, 맞힘·틀림·별표 기록은 그대로예요.',
+    html,
+    buttons: [{ label: '취소', value: false, style: 'outline', cancel: true }, ...(ok.length ? [{ label: '합치기', value: true, style: 'primary' }] : [])],
+    collect: bg => [...bg.querySelectorAll('.mg-cb:checked')].map(cb => ok[Number(cb.value)])
+  });
+  if (!r || !r.value || !r.data.length) return;
+  r.data.forEach(c => mergePair(c.O, c.H));
+  saveToStorage();
+  renderSources(); renderWrongNotes();
+  if (isVisible('hanja-list')) renderHanjaList();
+  notify(`${r.data.length}개 범위를 합쳤어요 · 학습 탭에서 '문장+한자' 범위로 보여요`);
+}
+async function openUnmergeTool() {
+  const srcs = [...new Set(wordList.map(w => w.source))];
+  const mixed = srcs.filter(sr => { const ws = wordList.filter(w => w.source === sr); return ws.some(isOrd) && ws.some(w => !isOrd(w)); }).sort(numSort);
+  const m = getMerges();
+  const html = mixed.length ? mixed.map((sr, i) => `<label class="mg-row"><input type="checkbox" class="mg-cb" value="${i}">
+      <div><b>${esc(sr)}</b><small>문장 ${wordList.filter(w => w.source === sr && isOrd(w)).length}개 → '${esc(m[sr] || '순서 · ' + sr)}' 범위로</small></div></label>`).join('')
+    : '<div class="mg-empty">문장과 한자가 같이 들어 있는 범위가 없어요.</div>';
+  const r = await uiDialog({
+    title: '합친 범위 다시 나누기',
+    message: '체크한 범위의 순서 문장을 따로 떼어 원래 순서 범위로 돌려놓아요.',
+    html,
+    buttons: [{ label: '취소', value: false, style: 'outline', cancel: true }, ...(mixed.length ? [{ label: '나누기', value: true, style: 'primary' }] : [])],
+    collect: bg => [...bg.querySelectorAll('.mg-cb:checked')].map(cb => mixed[Number(cb.value)])
+  });
+  if (!r || !r.value || !r.data.length) return;
+  r.data.forEach(H => {
+    const O = m[H] || '순서 · ' + H;
+    wordList.forEach(w => { if (w.source === H && isOrd(w)) w.source = O; });
+    putSplit(H, null);
+    delete m[H];
+  });
+  putMerges(m);
+  saveToStorage();
+  renderSources(); renderWrongNotes();
+  if (isVisible('hanja-list')) renderHanjaList();
+  notify(`${r.data.length}개 범위를 다시 나눴어요`);
+}
+
 // 지금 있는 범위 기준으로 폴더 구성 (한 범위는 폴더 하나에만)
 function folderLayout(sources) {
   const have = new Set(sources), used = new Set();
@@ -4639,7 +4875,10 @@ function openSplitEditor(src) {
     every: ord ? 5 : kind === 'sentence' ? 3 : 10
   };
   document.getElementById('split-title').textContent = src;
-  document.getElementById('split-sub').textContent = ord ? `순서 문장 ${units.length}개` : `한자 ${words.length}개 · ${kind === 'sentence' ? '문장' : '한자'} ${units.length}개`;
+  const nO = words.filter(isOrd).length;
+  document.getElementById('split-sub').textContent = ord ? `순서 문장 ${units.length}개`
+    : nO ? `순서 문장 ${nO}개 · 한자 ${words.length - nO}개`
+    : `한자 ${words.length}개 · ${kind === 'sentence' ? '문장' : '한자'} ${units.length}개`;
   document.getElementById('split-every-unit').textContent = kind === 'sentence' ? '문장씩' : '자씩';
   renderSplit();
   document.getElementById('split-sheet').classList.add('open');
@@ -4700,7 +4939,7 @@ function renderSplit(focusIndex) {
       setNo++;
       // 이 세트 크기 미리 계산
       let n = 0;
-      for (let j = i; j < st.units.length; j++) { if (j > i && st.cuts.has(String(st.units[j].words[0].id))) break; n += st.units[j].words.length; }
+      for (let j = i; j < st.units.length; j++) { if (j > i && st.cuts.has(String(st.units[j].words[0].id))) break; n += st.units[j].words.filter(w => !isOrd(w)).length; }
       counts.push(n);
       const color = SET_COLORS[(setNo - 1) % SET_COLORS.length];
       const name = st.names[firstId];
@@ -4713,10 +4952,11 @@ function renderSplit(focusIndex) {
       html += `<button class="split-gap" onclick="toggleCut(${i})" aria-label="여기서 나누기"><span class="split-gap-line"></span><span class="split-gap-btn">${SCISSORS_SVG}여기서 나누기</span></button>`;
     }
     const color = SET_COLORS[(setNo - 1) % SET_COLORS.length];
-    const preview = st.ord ? esc((ordLines(u.words[0].mean)[0] || ['', ''])[1]) : u.words.slice(0, 8).map(w => esc(w.hanja)).join('') + (u.words.length > 8 ? '…' : '');
+    const uh = u.words.filter(w => !isOrd(w)), uo = u.words.find(isOrd);
+    const preview = st.ord ? esc((ordLines(u.words[0].mean)[0] || ['', ''])[1]) : uh.slice(0, 8).map(w => esc(w.hanja)).join('') + (uh.length > 8 ? '…' : '');
     html += `<div class="split-unit" style="--c:${color}">
-      <div class="su-main">${st.kind === 'sentence' ? esc(u.label || '예문 없음') : `${esc(u.words[0].hanja)} <span class="su-mean">${esc(u.words[0].mean)}</span>`}</div>
-      ${st.kind === 'sentence' ? `<div class="su-meta"><span class="su-hanja">${preview}</span>${st.ord ? '' : `<span>${u.words.length}자</span>`}</div>` : ''}
+      <div class="su-main">${st.kind === 'sentence' ? esc(u.label || '예문 없음') + (uo && !st.ord ? '<span class="src-tag">순서</span>' : '') : `${esc(u.words[0].hanja)} <span class="su-mean">${esc(u.words[0].mean)}</span>`}</div>
+      ${st.kind === 'sentence' ? `<div class="su-meta"><span class="su-hanja">${preview}</span>${st.ord ? '' : `<span>${uh.length}자</span>`}</div>` : ''}
     </div>`;
   });
   const list = document.getElementById('split-list');
