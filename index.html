@@ -403,6 +403,18 @@
   #quiz-play.writing-layout .flashcard { margin-bottom: 0; min-height: calc(var(--sq) + 76px); }
   #quiz-play.writing-layout .flashcard .q-text.is-mean { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
   #quiz-play.writing-layout .flashcard .ans-text { display: none !important; }
+  /* 아래쪽 도크(기본): 화면 높이만큼 칸을 잡고, 쓰는 칸을 오른쪽 아래에 붙임 — 오른손이 화면 아래에서 쓰고 바로 위에서 채점 */
+  #quiz-play.writing-layout.dock-bottom { --wl-h: calc(100vh - var(--wl-top, 220px) - 16px); }
+  @supports (height: 100dvh) { #quiz-play.writing-layout.dock-bottom { --wl-h: calc(100dvh - var(--wl-top, 220px) - 16px); } }
+  /* 왼쪽: 문제 카드(화면 높이만큼) / 오른쪽 위: 예문·힌트, 오른쪽 아래: 채점 버튼 + 정답·쓰는 칸 / 진행 상황 카드 목록은 맨 아래 */
+  #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: var(--wl-h); grid-template-rows: auto 1fr; grid-template-areas: "card extras" "card dock"; }
+  #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area { align-self: stretch; display: flex; flex-direction: column; }
+  #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area .flashcard { flex: 1; }
+  #quiz-play.writing-layout.dock-bottom .write-dock { align-self: end; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  body.dark-mode #quiz-play.writing-layout.dock-bottom .write-dock { box-shadow: 0 -2px 24px rgba(0,0,0,0.35); }
+  .write-tools #wp-flip { display: none; }
+  #quiz-play.writing-layout .write-tools #wp-flip { display: flex; }
+  .app-container:not(.landscape) #quiz-play.writing-layout .write-tools #wp-flip { display: none; }
   .write-dock .quiz-action-slot { margin: 0; height: 64px; }
   .write-dock .grade-btns { gap: 8px; }
   .write-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -417,11 +429,15 @@
   .write-pair .wc-mean { display: none; }
   /* 세로 화면(기본 폭): 카드 위, 도크는 그 아래 전체 폭 */
   .app-container:not(.landscape) #quiz-play.writing-layout .quiz-layout { grid-template-columns: 1fr; grid-template-areas: "card" "dock" "extras"; }
-  .app-container:not(.landscape) #quiz-play.writing-layout .write-dock { position: static; }
+  .app-container:not(.landscape) #quiz-play.writing-layout .write-dock { position: static; align-self: auto; margin: 0; padding: 0; box-shadow: none; background: none; }
+  .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; grid-template-rows: none; }
+  .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .write-dock { height: auto; }
   .app-container:not(.landscape) #quiz-play.writing-layout .flashcard { min-height: 180px; }
   @media (max-width: 520px) {
     #quiz-play.writing-layout .quiz-layout { grid-template-columns: 1fr; grid-template-areas: "card" "dock" "extras"; }
-    #quiz-play.writing-layout .write-dock { position: static; }
+    #quiz-play.writing-layout .write-dock { position: static; align-self: auto; margin: 0; padding: 0; box-shadow: none; background: none; }
+    #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; grid-template-rows: none; }
+    #quiz-play.writing-layout.dock-bottom .write-dock { height: auto; }
   }
   .wc-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
   .wc-hanja { font-size: clamp(4.5rem, 12vw, 8.5rem); line-height: 1.05; font-weight: 400; color: var(--border); margin-top: 4px; transition: color 0.2s; }
@@ -524,6 +540,16 @@
   .st-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
   .st-legend i.hm1 { background: rgba(49,130,246,0.25); } .st-legend i.hm2 { background: rgba(49,130,246,0.45); } .st-legend i.hm3 { background: rgba(49,130,246,0.7); } .st-legend i.hm4 { background: var(--primary); }
   .ms-row + .ms-row { margin-top: 12px; }
+  .ms-group { margin: 16px 0 8px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 0.8rem; font-weight: 800; color: var(--primary); }
+  .ms-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .ms-group + .ms-row { margin-top: 0; }
+  .ms-sub { margin-top: 4px; } .ms-sub .ms-bar { height: 6px; }
+  .ms-dot { font-style: normal; margin: 0 6px; opacity: 0.35; }
+  .st-exams { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .st-exams button { flex: none; width: auto; margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-muted); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+  .st-exams button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .st-scope { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin: 0 2px 10px; }
+  @media (min-width: 700px) { .app-container.landscape .st-cards.many { grid-template-columns: repeat(3, 1fr); } }
   .ms-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .ms-name { font-size: 0.92rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ms-pct { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
@@ -847,6 +873,8 @@
   .ord-hj b { display: block; font-size: 1.6rem; font-weight: 500; line-height: 1.2; color: var(--text); }
   .ord-hj i { display: block; font-style: normal; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); line-height: 1.3; word-break: keep-all; }
   .ord-hj .none i { opacity: 0.55; }
+  .ord-mine { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); line-height: 1.6; }
+  .ord-mine b { margin-right: 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); }
   .ord-hj .hj-chip { all: unset; box-sizing: border-box; cursor: pointer; position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px 7px; text-align: center; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .12s, border-color .15s, box-shadow .15s; }
   .ord-hj .hj-chip:active { transform: scale(0.96); }
   .ord-hj .hj-chip.cur { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(49,130,246,0.18); }
@@ -969,8 +997,8 @@
           <div class="opt-row" id="opt-cite-row" style="display:none">
             <div class="opt-label">출처</div>
             <div class="radio-group seg">
-              <label><input type="radio" name="qCite" value="in" checked onchange="saveQuizOpts()"> <span>포함</span></label>
-              <label><input type="radio" name="qCite" value="out" onchange="saveQuizOpts()"> <span>출처 한자 빼기</span></label>
+              <label><input type="radio" name="qCite" value="out" checked onchange="saveQuizOpts()"> <span>제외</span></label>
+              <label><input type="radio" name="qCite" value="in" onchange="saveQuizOpts()"> <span>포함</span></label>
             </div>
           </div>
           <div class="opt-row rec-row" id="opt-rec-row">
@@ -1134,7 +1162,7 @@
     
     <div class="quiz-header" style="margin-bottom:10px; justify-content:center; gap: 16px;">
       <span id="study-source">출처표시</span>
-      <span id="study-progress" style="font-weight:800; color:var(--primary);">총 0단어</span>
+      <span id="study-progress" style="font-weight:800; color:var(--primary);">총 0자</span>
     </div>
     
     <div class="sticky-toolbar">
@@ -1186,6 +1214,7 @@
             <div class="write-placeholder" id="write-placeholder">여기에 써 보세요</div>
             <div class="write-tools">
               <button type="button" id="wp-undo" onclick="wpUndo()" aria-label="한 획 지우기" title="한 획 지우기 (두 손가락 탭 · Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+              <button type="button" id="wp-flip" onclick="flipWriteDock()" aria-label="쓰기 칸 위·아래 바꾸기" title="쓰기 칸을 화면 위/아래로"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4"/><path d="M16 20V4M12 16l4 4 4-4"/></svg></button>
               <button type="button" id="wp-clear" onclick="wpClear()" aria-label="모두 지우기" title="모두 지우기 (X)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
             </div>
           </div>
@@ -1352,7 +1381,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.11-5';
+const APP_VERSION = '2026.12.11-10';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1467,6 +1496,7 @@ function toggleLayout() {
   const app = document.getElementById('app-container');
   app.classList.toggle('landscape');
   localStorage.setItem('hanja_layout', app.classList.contains('landscape') ? 'landscape' : 'portrait');
+  if (typeof placeQuizPanel === 'function') { placeQuizPanel(); measureWriteTop(); }
 }
 
 function toggleDarkMode() {
@@ -1475,8 +1505,10 @@ function toggleDarkMode() {
 }
 
 function saveCheckedState() {
-  const selectedValues = Array.from(document.querySelectorAll('.source-cb:checked')).map(cb => cb.value);
-  localStorage.setItem('hanja_last_checked', JSON.stringify(selectedValues));
+  const cbs = Array.from(document.querySelectorAll('.source-cb:checked'));
+  localStorage.setItem('hanja_last_checked', JSON.stringify(cbs.map(cb => cb.value)));
+  // 단어 목록이 바뀌어도(숨김·추가·재정렬) 같은 범위·세트가 다시 체크되도록 '범위·세트' 이름표도 저장
+  localStorage.setItem('hanja_last_checked_keys', JSON.stringify(cbs.flatMap(cb => [cb.dataset.key, cb.dataset.ikey]).filter(Boolean)));
   updateFolderChecks();
   updateStartInfo();
 }
@@ -1499,6 +1531,8 @@ function saveQuizOpts() {
 function restoreQuizOpts() {
   let o = {};
   try { o = JSON.parse(localStorage.getItem('hanja_quiz_opts') || '{}'); } catch(e) {}
+  // 출처 기본값이 '제외'로 바뀌기 전에 저장된 값은 한 번 무시
+  if (!localStorage.getItem('hanja_cite_v2')) { delete o.qCite; localStorage.setItem('hanja_cite_v2', '1'); }
   ['qType', 'qOrder', 'qTarget', 'qCite'].forEach(n => {
     if (!o[n]) return;
     const r = document.querySelector(`input[name="${n}"][value="${o[n]}"]`);
@@ -1552,7 +1586,7 @@ function updateStartInfo() {
   const citeCut = typedAll.length - typed.length;
   const list = target === 'rec' && recLimit ? all.slice(0, recLimit) : all;
   const ranges = new Set(all.map(w => w.source)).size;
-  const dupTag = dupCut > 0 ? ` · 겹치는 한자 ${dupCut}개 합침` : '';
+  const dupTag = dupCut > 0 ? (type === 'order' ? ` · 같은 문장 ${dupCut}개 합침` : ` · 겹치는 한자 ${dupCut}개 합침`) : '';
   const tag = ({ rec: ` · 추천 ${recLevel}단계 · ${ORDER_LABEL[order]}`, wrong: type === 'order' ? ' · 틀린 문장' : ' · 틀린 한자', star: ' · 별표' }[target] || '')
             + (other > 0 ? (type === 'order' ? ` · 한자 ${other}개 제외` : ` · 순서 ${other}문장 제외`) : '')
             + (citeCut > 0 ? ` · 출처 한자 ${citeCut}개 뺌` : '');
@@ -2774,6 +2808,7 @@ function renderSources() {
   
   const lastCheckedStr = localStorage.getItem('hanja_last_checked');
   const lastChecked = lastCheckedStr ? JSON.parse(lastCheckedStr) : null;
+  try { lastChecked && (lastChecked.keys = new Set(JSON.parse(localStorage.getItem('hanja_last_checked_keys') || '[]'))); } catch (e) {}
   
   const cards = {};
   sources.forEach((src, sIdx) => { const c = buildSourceCard(src, sIdx, lastChecked); if (c) cards[src] = c; });
@@ -2818,18 +2853,19 @@ function buildSourceCard(src, sIdx, lastChecked) {
   const isOrdSrc = activeWords.every(isOrd);
   const nOrd = activeWords.filter(isOrd).length;
   const isMixed = nOrd > 0 && !isOrdSrc;
-  const unit = isOrdSrc ? '문장' : '단어';
+  const unit = isOrdSrc ? '문장' : '자';
   const tagHTML = isOrdSrc ? '<span class="src-tag">순서</span>' : isMixed ? '<span class="src-tag">문장+한자</span>' : '';
   const countTxt = ws => { const o = ws.filter(isOrd).length; return isMixed ? `문장 ${o} · 한자 ${ws.length - o}` : `${ws.length}${unit}`; };
   const meta = multi ? `${countTxt(activeWords)} · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : countTxt(activeWords);
 
   if (!multi) {
     const ids = sets[0].words.map(w => w.id).join(',');
-    const isChecked = lastChecked ? lastChecked.includes(ids) : false;
+    const K = lastChecked && lastChecked.keys;
+    const isChecked = lastChecked ? (lastChecked.includes(ids) || (!!K && [...K].some(k => k === src || k.startsWith(src + '\u0001')))) : false;
     card.innerHTML = `
       <div class="src-row">
         <label class="src-main">
-          <input type="checkbox" class="source-cb" value="${ids}" ${isChecked ? 'checked' : ''} onchange="saveCheckedState()">
+          <input type="checkbox" class="source-cb" value="${ids}" data-key="${esc(src)}" ${isChecked ? 'checked' : ''} onchange="saveCheckedState()">
           <div class="src-text"><div class="src-name">${esc(src)}${tagHTML}</div><div class="src-meta">${meta}</div></div>
         </label>
         ${splitBtn}
@@ -2841,14 +2877,17 @@ function buildSourceCard(src, sIdx, lastChecked) {
   card.classList.add('has-sets');
   const toggleId = `children-${safeSrc}`;
   let allChecked = !!lastChecked, someChecked = false, childrenHtml = '';
+  // 저장된 세트 찾기: 세트 첫 단어로 먼저, 없으면 세트 번호로 (범위 전체가 체크돼 있었으면 모든 세트)
+  const K = lastChecked && lastChecked.keys ? lastChecked.keys : new Set();
+  const fkey = st => src + '\u0001f' + st.words[0].id;
   sets.forEach((setObj, setIdx) => {
     const ids = setObj.words.map(w => w.id).join(',');
     const sentenceRange = setObj.rangeLabel;
-    const isChecked = lastChecked ? lastChecked.includes(ids) : false;
+    const isChecked = lastChecked ? (lastChecked.includes(ids) || K.has(src) || K.has(fkey(setObj)) || K.has(src + '\u0001i' + setIdx)) : false;
     if (!isChecked) allChecked = false; else someChecked = true;
     childrenHtml += `
       <label class="src-set">
-        <input type="checkbox" class="source-cb child-cb-${safeSrc}" value="${ids}" ${isChecked ? 'checked' : ''} onchange="checkParentState('${safeSrc}'); saveCheckedState();">
+        <input type="checkbox" class="source-cb child-cb-${safeSrc}" value="${ids}" data-key="${esc(fkey(setObj))}" data-ikey="${esc(src + '\u0001i' + setIdx)}" ${isChecked ? 'checked' : ''} onchange="checkParentState('${safeSrc}'); saveCheckedState();">
         <span class="src-set-name">${setObj.name ? esc(setObj.name) : `세트 ${setIdx + 1}`}</span>
         <span class="src-set-meta">${sentenceRange} · ${isMixed ? `한자 ${setObj.words.filter(w => !isOrd(w)).length}` : countTxt(setObj.words)}</span>
       </label>`;
@@ -3027,7 +3066,9 @@ function deleteWord(id) {
 
 async function deleteScope(src) {
    const count = wordList.filter(w => w.source === src).length;
-   if (!await uiConfirm({ title: `'${src}' 범위 삭제`, message: `한자 ${count}개와 학습 기록이 삭제돼요.`, ok: '삭제', danger: true })) return;
+   const nO = wordList.filter(w => w.source === src && isOrd(w)).length;
+   const what = nO ? (count - nO ? `한자 ${count - nO}개·순서 문장 ${nO}개` : `순서 문장 ${nO}개`) : `한자 ${count}개`;
+   if (!await uiConfirm({ title: `'${src}' 범위 삭제`, message: `${what}와 학습 기록이 삭제돼요.`, ok: '삭제', danger: true })) return;
    const tombBefore = tombstones.slice();
    const removed = [];
    wordList.forEach((w, idx) => { if (w.source === src) removed.push({ w, idx }); });
@@ -3080,7 +3121,7 @@ function renderWrongNotes() {
     wrong: '마지막으로 풀었을 때 틀린 한자·순서 문장이에요.',
     star: '별표한 한자·순서 문장이에요. 퀴즈 카드나 목록의 ☆, 순서 정답 화면에서 한자를 길게 눌러 추가할 수 있어요.'
   }[reviewMode];
-  msg.textContent = items.length || itemsO.length ? desc : { rec: '이 강도에서는 추천할 한자가 없어요. 강도를 낮추면 더 넓게 볼 수 있어요.', wrong: '틀린 한자가 없어요.', star: '별표한 한자가 없어요. 퀴즈 카드나 목록의 ☆를 눌러 추가하세요.' }[reviewMode];
+  msg.textContent = items.length || itemsO.length ? desc : { rec: '이 강도에서는 추천할 한자가 없어요. 강도를 낮추면 더 넓게 볼 수 있어요.', wrong: '틀린 한자·문장이 없어요.', star: '별표한 한자·문장이 없어요. 퀴즈 카드나 목록의 ☆를 눌러 추가하세요.' }[reviewMode];
   const ba = document.getElementById('btn-wrong-quiz-hanja'), bb = document.getElementById('btn-wrong-quiz-mean');
   ba.innerHTML = `한자 → 훈음 <b>${cntA}</b>`; ba.disabled = !cntA;
   bb.innerHTML = `훈음 → 한자 <b>${cntB}</b>`; bb.disabled = !cntB;
@@ -3261,7 +3302,7 @@ function startStudy() {
   if(!raw) return;
   const list = sortForPlay(raw);   // 추천 개수 제한이 적용된 목록을 그대로 사용
 
-  document.getElementById('study-progress').innerText = `총 ${list.length}${qType === 'order' ? '문장' : '단어'}`;
+  document.getElementById('study-progress').innerText = `총 ${list.length}${qType === 'order' ? '문장' : '자'}`;
   const sources = [...new Set(list.map(w => w.source))];
   document.getElementById('study-source').innerText = rangeLabelOf(list);
 
@@ -3386,20 +3427,52 @@ function masteryOf(w) {
   return best;
 }
 
+// 시험(폴더)별 통계: 중간·기말처럼 폴더로 나눈 범위를 서로 다른 시험으로 봄
+function statExams() {
+  const sources = [...new Set(wordList.filter(w => !w.hidden).map(w => w.source))];
+  const { folders, loose } = folderLayout(sources);
+  const ex = folders.filter(f => f.srcs.length).map(f => ({ id: f.id, name: f.name, srcs: f.srcs }));
+  if (loose.length && ex.length) ex.push({ id: '__loose', name: '폴더 밖', srcs: loose });
+  return { ex, all: sources };
+}
+function setStatExam(id) { localStorage.setItem('hanja_st_exam', id); renderWrongNotes(); }
 function statsHTML() {
-  const log = getLog(), T = TODAY();
-  const day = d => log[d] || [0, 0];
+  const { ex, all } = statExams();
+  let cur = localStorage.getItem('hanja_st_exam') || '';
+  if (cur && !ex.some(e => e.id === cur)) cur = '';
+  const exam = ex.find(e => e.id === cur) || null;
+  const scope = new Set(exam ? exam.srcs : all);
+  const T = TODAY();
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+  // 날짜별 기록: 전체는 전체 기록, 시험을 고르면 그 범위들의 기록만
+  const slog = getSlog();
+  const day = exam
+    ? (d => { const o = slog[d] || {}; let n = 0, ok = 0; Object.entries(o).forEach(([sr, v]) => { if (scope.has(sr)) { n += v[0]; ok += v[1]; } }); return [n, ok]; })
+    : (d => getLog()[d] || [0, 0]);
   const today = day(T);
   let streak = 0, d = day(T)[0] ? T : T - 1;
   while (day(d)[0]) { streak++; d--; }
   let n7 = 0, ok7 = 0;
   for (let k = 0; k < 7; k++) { n7 += day(T - k)[0]; ok7 += day(T - k)[1]; }
-  const live = wordList.filter(w => !w.hidden && !isOrd(w));
-  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const firstSlog = Math.min(...Object.keys(slog).map(Number), T);
+
+  // 익힘
+  const liveAll = wordList.filter(w => !w.hidden && !isOrd(w));
+  const live = liveAll.filter(w => scope.has(w.source));
   const status = new Map(dedupeByHanja(live).map(w => [hkey(w), masteryOf(w)]));
   const done = [...status.values()].filter(v => v === 'done').length;
+  const liveO = wordList.filter(w => !w.hidden && isOrd(w) && scope.has(w.source));
+  const ordM = w => { const st = w.sM || {}; return !st.s ? 'none' : (!w.wrongMean && st.k >= 2) ? 'done' : 'learning'; };
+  const doneO = liveO.filter(w => ordM(w) === 'done').length;
+  // 이 시험에서 처음 나온 한자 (다른 시험 범위에 없는 글자)
+  let fresh = null;
+  if (exam && ex.length > 1) {
+    const other = new Set(liveAll.filter(w => !scope.has(w.source)).map(hkey));
+    const keys = [...status.keys()].filter(k => !other.has(k));
+    fresh = { n: keys.length, done: keys.filter(k => status.get(k) === 'done').length };
+  }
 
-  // 최근 14일 막대 (HTML이라 화면 폭에 상관없이 깨지지 않음)
   const days14 = Array.from({ length: 14 }, (_, k) => T - 13 + k);
   const max14 = Math.max(10, ...days14.map(x => day(x)[0]));
   const bars = days14.map(x => {
@@ -3411,46 +3484,46 @@ function statsHTML() {
       <i class="${cls}" style="height:${n ? Math.max(6, n / max14 * 100) : 3}%"></i><span>${dt.getUTCDate()}</span></div>`;
   }).join('');
 
-  const rows = [...new Set(live.map(w => w.source))].map(src => {
-    const ws = live.filter(w => w.source === src);
-    const c = { done: 0, learning: 0, none: 0 };
+  // 범위 한 줄: 한자 막대 + (있으면) 문장 막대
+  const bar = (c, t) => `<div class="ms-bar"><i class="done" style="width:${c.done / t * 100}%"></i><i class="learning" style="width:${c.learning / t * 100}%"></i></div>`;
+  const rowOf = src => {
+    const ws = live.filter(w => w.source === src), os = liveO.filter(w => w.source === src);
+    if (!ws.length && !os.length) return '';
+    const c = { done: 0, learning: 0, none: 0 }, co = { done: 0, learning: 0, none: 0 };
     ws.forEach(w => c[status.get(hkey(w)) || 'none']++);
-    const t = ws.length;
+    os.forEach(w => co[ordM(w)]++);
+    const parts = [];
+    if (ws.length) parts.push(`${os.length ? '한자 ' : ''}<b>${pct(c.done, ws.length)}%</b> · ${ws.length}자`);
+    if (os.length) parts.push(`문장 <b>${pct(co.done, os.length)}%</b> · ${os.length}문장`);
     return `<div class="ms-row">
-      <div class="ms-top"><span class="ms-name">${esc(src)}</span><span class="ms-pct"><b>${pct(c.done, t)}%</b> · ${t}자</span></div>
-      <div class="ms-bar"><i class="done" style="width:${c.done / t * 100}%"></i><i class="learning" style="width:${c.learning / t * 100}%"></i></div>
+      <div class="ms-top"><span class="ms-name">${esc(src)}</span><span class="ms-pct">${parts.join('<i class="ms-dot">|</i>')}</span></div>
+      ${ws.length ? bar(c, ws.length) : ''}${os.length ? `<div class="ms-sub">${bar(co, os.length)}</div>` : ''}
     </div>`;
+  };
+  const groups = exam ? [{ name: '', srcs: exam.srcs }] : (ex.length ? ex : [{ name: '', srcs: all.sort(numSort) }]);
+  const rows = groups.map(g => {
+    const r = g.srcs.map(rowOf).join('');
+    return r ? (g.name ? `<div class="ms-group">${esc(g.name)}</div>` : '') + r : '';
   }).join('');
 
-  // 순서 문장 익힘: 마지막에 맞혔고 2번 이상 연속 맞힘 = 익힘
-  const liveO = wordList.filter(w => !w.hidden && isOrd(w));
-  const ordM = w => { const st = w.sM || {}; return !st.s ? 'none' : (!w.wrongMean && st.k >= 2) ? 'done' : 'learning'; };
-  const doneO = liveO.filter(w => ordM(w) === 'done').length;
-  const rowsO = [...new Set(liveO.map(w => w.source))].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })).map(src => {
-    const ws = liveO.filter(w => w.source === src);
-    const c = { done: 0, learning: 0, none: 0 };
-    ws.forEach(w => c[ordM(w)]++);
-    const t = ws.length;
-    return `<div class="ms-row">
-      <div class="ms-top"><span class="ms-name">${esc(src)}</span><span class="ms-pct"><b>${pct(c.done, t)}%</b> · ${t}문장</span></div>
-      <div class="ms-bar"><i class="done" style="width:${c.done / t * 100}%"></i><i class="learning" style="width:${c.learning / t * 100}%"></i></div>
-    </div>`;
-  }).join('');
-  const ordBox = liveO.length ? `<div class="setup-group st-box">
-      <div class="st-title">순서 문장 익힘 · ${doneO} / ${liveO.length}문장 (${pct(doneO, liveO.length)}%)</div>
-      ${rowsO}
-    </div>` : '';
+  const chips = ex.length ? `<div class="st-exams">${[{ id: '', name: '전체' }, ...ex].map(e => `<button class="${e.id === cur ? 'on' : ''}" onclick="setStatExam('${esc(e.id)}')">${esc(e.name)}</button>`).join('')}</div>` : '';
+  const cards = [
+    `<div class="st-card"><span>오늘</span><b>${today[0]}<small>문제</small></b><em>${today[0] ? `정답률 ${pct(today[1], today[0])}%` : '아직 안 풂'}</em></div>`,
+    `<div class="st-card"><span>연속</span><b>${streak}<small>일</small></b><em>${streak ? '이어가는 중' : '오늘 시작해 보세요'}</em></div>`,
+    `<div class="st-card"><span>최근 7일</span><b>${n7}<small>문제</small></b><em>${n7 ? `정답률 ${pct(ok7, n7)}%` : '기록 없음'}</em></div>`,
+    `<div class="st-card"><span>익힌 한자</span><b>${done}<small>/ ${status.size}</small></b><em>${pct(done, status.size)}%</em></div>`,
+    liveO.length ? `<div class="st-card"><span>익힌 문장</span><b>${doneO}<small>/ ${liveO.length}</small></b><em>${pct(doneO, liveO.length)}%</em></div>` : '',
+    fresh ? `<div class="st-card"><span>이 시험에서 처음 나온 한자</span><b>${fresh.done}<small>/ ${fresh.n}</small></b><em>익힘 ${pct(fresh.done, fresh.n)}%</em></div>` : ''
+  ].filter(Boolean);
   return `
-    <div class="st-cards">
-      <div class="st-card"><span>오늘</span><b>${today[0]}<small>문제</small></b><em>${today[0] ? `정답률 ${pct(today[1], today[0])}%` : '아직 안 풂'}</em></div>
-      <div class="st-card"><span>연속</span><b>${streak}<small>일</small></b><em>${streak ? '이어가는 중' : '오늘 시작해 보세요'}</em></div>
-      <div class="st-card"><span>최근 7일</span><b>${n7}<small>문제</small></b><em>${n7 ? `정답률 ${pct(ok7, n7)}%` : '기록 없음'}</em></div>
-      <div class="st-card"><span>익힌 한자</span><b>${done}<small>/ ${status.size}</small></b><em>${pct(done, status.size)}%</em></div>
-    </div>
+    ${chips}
+    ${exam ? `<div class="st-scope">${esc(exam.name)} · 범위 ${exam.srcs.length}개만 보고 있어요</div>` : ''}
+    <div class="st-cards${cards.length > 4 ? ' many' : ''}">${cards.join('')}</div>
     <div class="setup-group st-box">
-      <div class="st-title">최근 2주</div>
+      <div class="st-title">최근 2주${exam ? ` · ${esc(exam.name)}` : ''}</div>
       <div class="st-bars2">${bars}</div>
       <div class="st-legend"><span><i class="good"></i>정답률 80%↑</span><span><i class="mid"></i>60%↑</span><span><i class="low"></i>그 아래</span></div>
+      ${exam && firstSlog > T - 13 ? `<div class="st-hint">시험별 풀이 기록은 ${(dt => `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`)(new Date(firstSlog * 86400000))}부터 쌓이고 있어요. 그 전 기록은 '전체'에서 볼 수 있어요.</div>` : ''}
     </div>
     ${(() => { const acc = modelAccuracy(), m = getModel(); return `<div class="setup-group st-box st-model">
       <div class="st-title">추천 예측</div>
@@ -3461,8 +3534,8 @@ function statsHTML() {
       <div class="st-title">범위별 익힘</div>
       ${rows || '<div class="st-empty">범위가 없어요</div>'}
       <div class="st-legend"><span><i class="good"></i>익힘 (2번 이상 연속 맞힘)</span><span><i class="mid" style="opacity:.45"></i>학습 중</span><span><i class="none"></i>안 풂</span></div>
-    </div>
-    ${ordBox}`;
+      <div class="st-hint">같은 한자는 범위가 달라도 기록을 함께 써요. 중간에 익힌 한자가 기말 범위에 또 나오면 익힘으로 잡혀요.</div>
+    </div>`;
 }
 
 function startReviewQuiz(type) {
@@ -3701,6 +3774,7 @@ function markAnswer(isCorrect) {
     const mprev = isOrd(w) ? null : learnFrom(featsOf(w, qType), !isCorrect);
     quizHistory.push({ type: 'mark', id: w.id, correct: isCorrect, index: currentIndex, prev: snapshot(w), day: TODAY(), mprev });
     addLog(TODAY(), 1, isCorrect ? 1 : 0);
+    addSlog(TODAY(), w.source, 1, isCorrect ? 1 : 0);
     setResult(w, isCorrect);
     cardAnim = isCorrect ? 'ok' : 'no';
   }
@@ -3756,6 +3830,7 @@ function prevQuestion() {
   if (w) { if (last.type === 'mark') restoreGroup(w, last.prev); else Object.assign(w, last.prev); }
   if (last.type === 'mark') {
     addLog(last.day || TODAY(), -1, last.correct ? -1 : 0);
+    if (w) addSlog(last.day || TODAY(), w.source, -1, last.correct ? -1 : 0);
     if (last.mprev) { const m = getModel(); m.w = { ...last.mprev }; m.n = Math.max(0, m.n - 1); m.log = m.log.slice(0, -1); putModel(m); }
   }
   saveToStorage(); renderWrongNotes();
@@ -4216,6 +4291,29 @@ function addLog(day, dn, dok) {
   if (Object.keys(log).length) tombstones.push(LOG_PREFIX + JSON.stringify(log));
 }
 
+/* ---------- 범위별 풀이 기록: { 날짜번호: { 범위: [푼 수, 맞힌 수] } } — 시험(폴더)별 통계용 ---------- */
+const SLOG_PREFIX = '__slog__|';
+let slogCache = null, slogCacheKey = null;
+function getSlog() {
+  const t = tombstones.find(x => x.startsWith(SLOG_PREFIX)) || '';
+  if (t === slogCacheKey && slogCache) return slogCache;
+  try { slogCache = t ? JSON.parse(t.slice(SLOG_PREFIX.length)) : {}; } catch(e) { slogCache = {}; }
+  slogCacheKey = t;
+  return slogCache;
+}
+function addSlog(day, src, dn, dok) {
+  const log = JSON.parse(JSON.stringify(getSlog()));
+  const d = log[day] || {};
+  const cur = d[src] || [0, 0];
+  const n = Math.max(0, cur[0] + dn), ok = Math.max(0, Math.min(n, cur[1] + dok));
+  if (n) d[src] = [n, ok]; else delete d[src];
+  if (Object.keys(d).length) log[day] = d; else delete log[day];
+  const keep = TODAY() - 180;                                    // 최근 180일만 보관
+  Object.keys(log).forEach(k => { if (+k < keep) delete log[k]; });
+  tombstones = tombstones.filter(x => !x.startsWith(SLOG_PREFIX));
+  if (Object.keys(log).length) tombstones.push(SLOG_PREFIX + JSON.stringify(log));
+}
+
 /* ---------- 별표 (시트 동기화 데이터에 함께 저장) ---------- */
 const STAR_PREFIX = '__star__|';
 function getStarSet() {
@@ -4390,8 +4488,7 @@ function ordDrawTiles(item, just) {
     const p = oq.sel.indexOf(j);
     let cls = '';
     let badge = p;
-    if (oq.res && !oq.sel.length) { badge = info.seq.indexOf(j); cls = 'lit'; }   // 고르지 않고 정답만 본 경우: 정답 순서를 표시
-    else if (oq.res) cls = (p >= 0 && correct[p] === t) ? 'ok' : 'no';
+    if (oq.res) { badge = info.seq.indexOf(j); cls = 'lit'; }   // 정답 보기: 맞고 틀림 표시 없이 정답 순서만 (채점은 직접)
     else if (p >= 0) cls = 'sel';
     return `<button type="button" class="ord-tile ${cls}" style="--d:${j * 26}ms" onclick="ordTap(${j})">${esc(t)}${badge >= 0 ? `<span class="ord-badge">${badge + 1}</span>` : ''}</button>`;
   }).join('');
@@ -4416,8 +4513,7 @@ function ordGrade() {
   if (!item || oq.res) return;
   const info = ordParse(item.ex);
   const correct = info.seq.map(j => info.toks[j]);
-  const full = oq.sel.length === correct.length;
-  const ok = full && oq.sel.every((j, i) => info.toks[j] === correct[i]);
+  const mine = oq.sel.map(j => info.toks[j]);
   oq.res = 'shown';   // 정답만 보여 주고, 맞혔는지는 직접 채점
   ordDrawTiles(item, true);
   document.getElementById('oq-tools').style.display = 'none';
@@ -4426,12 +4522,12 @@ function ordGrade() {
   fb.innerHTML = `
     <div class="ord-fb">
       <div class="ord-fb-top">
-        ${full ? `<span class="ord-tag ${ok ? 'ok' : 'no'}">${ok ? '고른 순서 일치' : '고른 순서 다름'}</span>` : ''}
         <button type="button" class="ord-replay" id="oq-replay" onclick="ordReplay()">${ORD_ICON.play}순서 다시 보기</button>
         <div class="ord-spd">${[['slow', '느림'], ['mid', '보통'], ['fast', '빠름']].map(([k, l]) => `<button type="button" data-s="${k}" class="${k === ordSpeed ? 'on' : ''}" onclick="ordSetSpeed('${k}')">${l}</button>`).join('')}</div>
       </div>
       ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
       <div class="ord-ans">${correct.map((t, i) => `<span><i>${i + 1}</i>${esc(t)}</span>`).join('')}</div>
+      ${mine.length ? `<div class="ord-mine"><b>내가 고른 순서</b>${mine.map(t => esc(t)).join(' · ')}</div>` : ''}
       <div class="ord-hj">${hj.map(x => x.w
         ? `<button type="button" class="hj-chip${isStarred(x.w.id) ? ' on' : ''}" data-star-id="${x.w.id}" onclick="ordHjTap(this, ${x.w.id})" onpointerdown="hjPressStart(this, ${x.w.id})" onpointerup="hjPressEnd()" onpointerleave="hjPressEnd()" onpointercancel="hjPressEnd()" oncontextmenu="event.preventDefault()"><b>${esc(x.c)}</b><i>${esc(x.m)}</i></button>`
         : `<div class="none"><b>${esc(x.c)}</b><i>목록에 없음</i></div>`).join('')}</div>
@@ -4447,7 +4543,6 @@ function ordGrade() {
   const hintIn = document.getElementById('quiz-hint-input');
   hintIn.value = item.hint || '';
   autoGrow(hintIn);
-  if (full) replayAnim(document.querySelector('#quiz-play .flashcard'), ok ? 'flash-ok' : 'flash-no');
   if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
 }
 // 정답 화면의 한자 칸: 누르면 힌트·모양자, 길게 누르면 별표
@@ -5209,7 +5304,6 @@ function renderResumeBox() {
       </div>
       <div class="resume-btns">
         <button class="btn-primary" onclick="resumeQuiz()">이어서 풀기</button>
-        <button class="btn-outline" onclick="discardQuizSession()">기록 지우기</button>
       </div>
     </div>`;
 }
@@ -5430,7 +5524,8 @@ function drawHanjaList() {
   sources.forEach(s => {
     const list = wordList.filter(w => w.source === s && !w.hidden).sort((a, b) => (a.num || 0) - (b.num || 0));
     if (!list.length) return;
-    if (!src) html += `<div class="hl-head">${esc(s)}<small>${list.length}${list.every(isOrd) ? '문장' : '자'}</small></div>`;
+    const nO = list.filter(isOrd).length;
+    if (!src) html += `<div class="hl-head">${esc(s)}<small>${!nO ? `${list.length}자` : nO === list.length ? `${nO}문장` : `문장 ${nO} · ${list.length - nO}자`}</small></div>`;
     const hasOrd = list.some(isOrd) && list.some(w => !isOrd(w));
     let curKey = null;
     html += '<div class="hl-grid">' + list.map(w => {
@@ -5687,6 +5782,7 @@ function switchTab(tabId) {
    · 애플펜슬을 한 번 쓰면 그다음부터 손가락·손바닥 터치는 무시 (손바닥 거치기 OK)
    · 펜 압력에 따라 굵기 변화, 두 손가락 탭 = 한 획 지우기
    · 오른쪽 기둥 = 채점 버튼(위) + 쓰는 칸(아래), 왼쪽 카드 = 문제·정답 → 오른손이 오른쪽에서만 움직임
+   · 가로 화면에서는 기둥이 화면 오른쪽 아래에 붙음 (⇅ 버튼으로 위로 옮길 수 있음)
    · 펜으로 쓰는 동안 화면 글자가 선택(블록 지정)되지 않게 막음 */
 let writeMode = localStorage.getItem('hanja_write_mode') === 'on';
 const wp = { strokes: [], cur: null, penSeen: false, ghost: true, ready: false };
@@ -5735,7 +5831,44 @@ function placeWriteDock(on) {
     card.appendChild(cmp); card.appendChild(pad);
   }
   play.classList.toggle('writing-layout', on);
+  play.classList.toggle('dock-bottom', on && writeDockPos() === 'bottom');
+  placeQuizPanel();
+  if (on) measureWriteTop();
 }
+// 아래 도크일 때는 진행 상황 칸을 오른쪽 위 빈자리로, 아니면 원래 자리(문제 아래)로
+function placeQuizPanel() {
+  const play = document.getElementById('quiz-play');
+  const lay = play.querySelector('.quiz-layout');
+  const dock = document.getElementById('write-dock');
+  const panel = document.getElementById('quiz-panel');
+  if (!lay || !panel || !dock) return;
+  const inside = false;   // 진행 상황(한자 카드 목록)은 언제나 맨 아래
+  if (inside && panel.parentElement !== dock) dock.prepend(panel);
+  else if (!inside && panel.parentElement === dock) lay.after(panel);
+}
+// 쓰기 칸 위치: 아래(기본) / 위
+const writeDockPos = () => localStorage.getItem('hanja_write_dock') === 'top' ? 'top' : 'bottom';
+function flipWriteDock() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 스페이스(정답 확인)가 이 버튼을 다시 누르지 않게
+  localStorage.setItem('hanja_write_dock', writeDockPos() === 'bottom' ? 'top' : 'bottom');
+  const play = document.getElementById('quiz-play');
+  play.classList.toggle('dock-bottom', writeDockPos() === 'bottom');
+  placeQuizPanel();
+  measureWriteTop();
+  replayAnim(document.getElementById('write-dock'), 'pop-in');
+  requestAnimationFrame(wpResize);
+  notify(writeDockPos() === 'bottom' ? '쓰기 칸을 아래로 옮겼어요' : '쓰기 칸을 위로 옮겼어요', { duration: 1200 });
+}
+// 문제 영역이 화면 아래 끝까지 차도록, 영역이 시작하는 높이를 잼
+function measureWriteTop() {
+  const lay = document.querySelector('#quiz-play .quiz-layout');
+  if (!lay) return;
+  requestAnimationFrame(() => {
+    const top = lay.getBoundingClientRect().top + window.scrollY;
+    document.getElementById('quiz-play').style.setProperty('--wl-top', Math.round(top) + 'px');
+  });
+}
+window.addEventListener('resize', () => { if (document.getElementById('quiz-play').classList.contains('writing-layout')) measureWriteTop(); });
 
 function wpInit() {
   if (wp.ready) return;
