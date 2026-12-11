@@ -1381,7 +1381,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.11-10';
+const APP_VERSION = '2026.12.11-11';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -4488,7 +4488,8 @@ function ordDrawTiles(item, just) {
     const p = oq.sel.indexOf(j);
     let cls = '';
     let badge = p;
-    if (oq.res) { badge = info.seq.indexOf(j); cls = 'lit'; }   // 정답 보기: 맞고 틀림 표시 없이 정답 순서만 (채점은 직접)
+    if (oq.res && !oq.sel.length) { badge = info.seq.indexOf(j); cls = 'lit'; }   // 고르지 않고 정답만 본 경우: 정답 순서 번호
+    else if (oq.res) cls = (p >= 0 && correct[p] === t) ? 'ok' : 'no';           // 정답 보기: 맞는 자리 초록, 틀린 자리 빨강 (기록은 직접 누름)
     else if (p >= 0) cls = 'sel';
     return `<button type="button" class="ord-tile ${cls}" style="--d:${j * 26}ms" onclick="ordTap(${j})">${esc(t)}${badge >= 0 ? `<span class="ord-badge">${badge + 1}</span>` : ''}</button>`;
   }).join('');
@@ -4513,8 +4514,9 @@ function ordGrade() {
   if (!item || oq.res) return;
   const info = ordParse(item.ex);
   const correct = info.seq.map(j => info.toks[j]);
-  const mine = oq.sel.map(j => info.toks[j]);
-  oq.res = 'shown';   // 정답만 보여 주고, 맞혔는지는 직접 채점
+  const full = oq.sel.length === correct.length;
+  const wrongN = oq.sel.length ? correct.filter((t, i) => info.toks[oq.sel[i]] !== t).length : 0;
+  oq.res = 'shown';   // 정답 보기 = 채점 결과를 보여 줌. 맞음/틀림 기록은 아래 버튼으로 직접
   ordDrawTiles(item, true);
   document.getElementById('oq-tools').style.display = 'none';
   const hj = ordHanjaMeans(item.hanja);
@@ -4522,12 +4524,12 @@ function ordGrade() {
   fb.innerHTML = `
     <div class="ord-fb">
       <div class="ord-fb-top">
+        ${oq.sel.length ? `<span class="ord-tag ${full && !wrongN ? 'ok' : 'no'}">${full && !wrongN ? '순서 정답' : `${wrongN}곳 틀림`}</span>` : ''}
         <button type="button" class="ord-replay" id="oq-replay" onclick="ordReplay()">${ORD_ICON.play}순서 다시 보기</button>
         <div class="ord-spd">${[['slow', '느림'], ['mid', '보통'], ['fast', '빠름']].map(([k, l]) => `<button type="button" data-s="${k}" class="${k === ordSpeed ? 'on' : ''}" onclick="ordSetSpeed('${k}')">${l}</button>`).join('')}</div>
       </div>
       ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
       <div class="ord-ans">${correct.map((t, i) => `<span><i>${i + 1}</i>${esc(t)}</span>`).join('')}</div>
-      ${mine.length ? `<div class="ord-mine"><b>내가 고른 순서</b>${mine.map(t => esc(t)).join(' · ')}</div>` : ''}
       <div class="ord-hj">${hj.map(x => x.w
         ? `<button type="button" class="hj-chip${isStarred(x.w.id) ? ' on' : ''}" data-star-id="${x.w.id}" onclick="ordHjTap(this, ${x.w.id})" onpointerdown="hjPressStart(this, ${x.w.id})" onpointerup="hjPressEnd()" onpointerleave="hjPressEnd()" onpointercancel="hjPressEnd()" oncontextmenu="event.preventDefault()"><b>${esc(x.c)}</b><i>${esc(x.m)}</i></button>`
         : `<div class="none"><b>${esc(x.c)}</b><i>목록에 없음</i></div>`).join('')}</div>
@@ -4543,6 +4545,7 @@ function ordGrade() {
   const hintIn = document.getElementById('quiz-hint-input');
   hintIn.value = item.hint || '';
   autoGrow(hintIn);
+  if (oq.sel.length) replayAnim(document.querySelector('#quiz-play .flashcard'), full && !wrongN ? 'flash-ok' : 'flash-no');
   if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
 }
 // 정답 화면의 한자 칸: 누르면 힌트·모양자, 길게 누르면 별표
