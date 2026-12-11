@@ -122,6 +122,14 @@
   .flashcard .ans-text { font-size: 2.2rem; color: var(--primary); font-weight: 700; margin-top: 10px; display: none; line-height: 1.2; word-break: keep-all; }
   .flashcard .ans-text.is-hanja { font-size: 7.5rem; font-weight: 400; }
   .flashcard .ans-text.is-mean { font-size: 2.8rem; }
+  .flashcard .card-tools { position: absolute; top: 16px; right: 16px; display: flex; gap: 6px; z-index: 3; }
+  .flashcard .card-edit { width: auto; margin: 0; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text-muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .flashcard .card-edit:active { transform: scale(0.95); }
+  .flashcard .card-tools .hide-btn { position: static; }
+  .qe-f { display: block; text-align: left; margin-bottom: 10px; }
+  .qe-f > span { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); margin: 0 0 4px 2px; }
+  .qe-f input, .qe-f textarea { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--secondary); color: var(--text); font-size: 1rem; font-family: inherit; line-height: 1.5; resize: vertical; }
+  .qe-f input.big { font-size: 1.3rem; font-weight: 600; }
   .flashcard .hide-btn { position: absolute; top: 16px; right: 16px; width: auto; background: var(--bg); color: var(--text-muted); border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; border: none; margin: 0; font-weight: 600; }
   .grade-btns { display: none; gap: 12px; }
   .quiz-action-slot { height: 64px; margin-bottom: 12px; flex-shrink: 0; }
@@ -854,7 +862,14 @@
   .ord-tiles.just .ord-tile.ok, .ord-tiles.just .ord-tile.no { animation: ordLit 0.34s cubic-bezier(.3,1.4,.6,1) both; animation-delay: var(--d, 0ms); }
   .ord-badge { position: absolute; top: -9px; right: -9px; min-width: 23px; height: 23px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #191f28; color: #fff; font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--card); animation: ordBadge 0.22s cubic-bezier(.3,1.5,.6,1) both; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
   body.dark-mode .ord-badge { background: #f1f5f9; color: #191f28; }
-  .ord-tile.ok .ord-badge { background: var(--success); color: #fff; } .ord-tile.no .ord-badge { background: var(--danger); color: #fff; }
+  .ord-tile.ok .ord-badge { background: var(--success); color: #fff; } .ord-tile.no .ord-badge { background: var(--success); color: #fff; }
+  .ord-badge.my { right: auto; left: -9px; background: var(--danger) !important; color: #fff; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .ord-ans-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+  .ord-ans-row > b { flex: none; width: 34px; padding-top: 7px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); }
+  .ord-ans-row .ord-ans { margin-top: 0; }
+  .ord-ans span.bad { border-color: rgba(240,68,82,0.55); background: rgba(240,68,82,0.08); color: #d22f3d; }
+  .ord-ans span.bad i { color: #d22f3d; }
+  .ord-ans.mine span:not(.bad) { color: var(--success); border-color: rgba(4,176,123,0.45); }
   .oq-tools { display: flex; justify-content: flex-end; }
   .ord-redo { width: auto; margin: 0; padding: 6px 2px; background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
   .ord-redo:hover { color: var(--text); }
@@ -878,6 +893,10 @@
   .ord-hj b { display: block; font-size: 1.6rem; font-weight: 500; line-height: 1.2; color: var(--text); }
   .ord-hj i { display: block; font-style: normal; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); line-height: 1.3; word-break: keep-all; }
   .ord-hj .none i { opacity: 0.55; }
+  .iq-mine { width: 100%; box-sizing: border-box; margin: 18px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--secondary); color: var(--text); font-size: 1rem; font-weight: 600; line-height: 1.55; resize: none; font-family: inherit; }
+  .iq-mine[readonly] { background: transparent; border-style: dashed; color: var(--text-muted); }
+  .ans-text.iq-ans { width: 100%; text-align: left; margin-top: 10px; }
+  .app-container.landscape #quiz-play.ord-q .iq-mine { font-size: 1.1rem; }
   .ord-mine { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); line-height: 1.6; }
   .ord-mine b { margin-right: 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); }
   .ord-hj .hj-chip { all: unset; box-sizing: border-box; cursor: pointer; position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px 7px; text-align: center; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .12s, border-color .15s, box-shadow .15s; }
@@ -980,6 +999,7 @@
               <label><input type="radio" name="qType" value="hanja" checked onchange="saveQuizOpts()"> <span>한자 → 훈음</span></label>
               <label><input type="radio" name="qType" value="mean" onchange="saveQuizOpts()"> <span>훈음 → 한자</span></label>
               <label style="display:none"><input type="radio" name="qType" value="order" onchange="saveQuizOpts()"> <span>순서</span></label>
+              <label style="display:none"><input type="radio" name="qType" value="interp" onchange="saveQuizOpts()"> <span>해석</span></label>
             </div>
           </div>
           <div class="opt-row">
@@ -1111,6 +1131,7 @@
         <button class="btn-primary" id="btn-wrong-quiz-hanja" onclick="startReviewQuiz('hanja')">한자 → 훈음</button>
         <button class="btn-study" id="btn-wrong-quiz-mean" onclick="startReviewQuiz('mean')">훈음 → 한자</button>
         <button class="btn-study" id="btn-wrong-quiz-order" style="display:none" onclick="startReviewQuiz('order')">순서</button>
+        <button class="btn-study" id="btn-wrong-quiz-interp" style="display:none" onclick="startReviewQuiz('interp')">해석</button>
       </div>
     </div>
     <div id="wrong-list-container"></div>
@@ -1139,7 +1160,11 @@
 
     <div class="setup-group">
       <div class="setup-title">새로운 데이터 추가</div>
-      <p style="font-size: 0.9rem; color:var(--text-muted); margin-top:0;">위 프롬프트로 AI가 만들어준 텍스트를 붙여넣으세요.</p>
+      <p style="font-size: 0.9rem; color:var(--text-muted); margin-top:0; line-height:1.6;">위 프롬프트로 AI가 만들어준 텍스트를 붙여넣으세요.<br>
+        <b>문장</b>도 넣을 수 있어요 (해석·각주 안의 줄바꿈은 <code>//</code>)<br>
+        · 순서 퀴즈용: <code>순서|범위|원문|조각번호|해석|각주</code><br>
+        · 해석 퀴즈용: <code>해석|범위|원문|해석|각주</code><br>
+        범위 이름을 한자 범위와 같게 쓰면 그 범위 안에 문장으로 들어가요. 순서 문장도 해석이 있으면 해석 퀴즈에 함께 나와요.</p>
       <textarea id="input-text" placeholder="예시)&#10;心|마음 심|사자소학 1강|父生我身하시고..."></textarea>
       <label class="plan-opt" style="padding-top:0;"><input type="checkbox" id="moyang-auto-cb" onchange="setMoyangAuto(this.checked)"> 새 한자에 모양자 힌트 자동으로 넣기 <span style="color:var(--text-muted); font-size:0.8rem;">(힌트가 비어 있는 한자만)</span></label>
       <button class="btn-primary" style="margin-bottom:0;" onclick="saveNewWords()">입력 저장</button>
@@ -1204,7 +1229,10 @@
       <div class="quiz-flashcard-area">
         <div class="flashcard">
           <button type="button" class="star-btn card-star" id="btn-card-star" aria-label="별표" title="별표 (S)" onclick="event.stopPropagation(); toggleQuizStar()"></button>
-          <button class="hide-btn" id="btn-hide-word" onclick="hideWord()" title="이 한자 숨기기">숨김</button>
+          <div class="card-tools">
+            <button type="button" class="card-edit" id="btn-card-edit" style="display:none" onclick="event.stopPropagation(); quizEditCurrent()" title="이 문제 고치기" aria-label="고치기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>고치기</button>
+            <button class="hide-btn" id="btn-hide-word" onclick="hideWord()" title="이 한자 숨기기">숨김</button>
+          </div>
           <div class="q-text" id="play-q"></div>
           <div class="ans-text" id="play-a"></div>
           <div class="write-compare" id="write-compare" aria-live="polite">
@@ -1386,7 +1414,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.11-12';
+const APP_VERSION = '2026.12.11-14';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1557,7 +1585,7 @@ function isCiteWord(w) {
   return !!ks && !ks.has(sentKey(w.ex));
 }
 const skipCite = () => (document.querySelector('input[name="qCite"]:checked') || {}).value === 'out';
-function citeFilter(list, type) { return type !== 'order' && skipCite() ? list.filter(w => !isCiteWord(w)) : list; }
+function citeFilter(list, type) { return !isSentType(type) && skipCite() ? list.filter(w => !isCiteWord(w)) : list; }
 
 // 순서 옵션: seq 번호순 · need 필요한 순(추천일 때만) · rand 랜덤
 function qOrderVal() {
@@ -1579,7 +1607,7 @@ function updateStartInfo() {
   if (needOpt) needOpt.style.display = target === 'rec' ? '' : 'none';
   const order = qOrderVal();
   const picked = wordList.filter(w => ids.has(String(w.id)) && !w.hidden);
-  const nCite = type === 'order' ? 0 : picked.filter(isCiteWord).length;
+  const nCite = isSentType(type) ? 0 : picked.filter(isCiteWord).length;
   const citeRow = document.getElementById('opt-cite-row');
   if (citeRow) citeRow.style.display = nCite ? '' : 'none';
   const typedAll = typeFilter(picked, type);
@@ -1588,12 +1616,15 @@ function updateStartInfo() {
   const all = filterByTarget(pool, target, type);
   const dupCut = typed.length - pool.length;
   const other = picked.length - typedAll.length;
+  const otherHan = isSentType(type) ? picked.filter(w => !isOrd(w)).length : 0;
+  const otherSent = isSentType(type) ? other - otherHan : other;
   const citeCut = typedAll.length - typed.length;
   const list = target === 'rec' && recLimit ? all.slice(0, recLimit) : all;
   const ranges = new Set(all.map(w => w.source)).size;
-  const dupTag = dupCut > 0 ? (type === 'order' ? ` · 같은 문장 ${dupCut}개 합침` : ` · 겹치는 한자 ${dupCut}개 합침`) : '';
-  const tag = ({ rec: ` · 추천 ${recLevel}단계 · ${ORDER_LABEL[order]}`, wrong: type === 'order' ? ' · 틀린 문장' : ' · 틀린 한자', star: ' · 별표' }[target] || '')
-            + (other > 0 ? (type === 'order' ? ` · 한자 ${other}개 제외` : ` · 순서 ${other}문장 제외`) : '')
+  const dupTag = dupCut > 0 ? (isSentType(type) ? ` · 같은 문장 ${dupCut}개 합침` : ` · 겹치는 한자 ${dupCut}개 합침`) : '';
+  const tag = ({ rec: ` · 추천 ${recLevel}단계 · ${ORDER_LABEL[order]}`, wrong: isSentType(type) ? ' · 틀린 문장' : ' · 틀린 한자', star: ' · 별표' }[target] || '')
+            + (otherHan > 0 ? ` · 한자 ${otherHan}개 제외` : '')
+            + (otherSent > 0 ? (type === 'order' ? ` · 순서 번호 없는 문장 ${otherSent}개 제외` : type === 'interp' ? ` · 해석 없는 문장 ${otherSent}개 제외` : ` · 문장 ${otherSent}개 제외`) : '')
             + (citeCut > 0 ? ` · 출처 한자 ${citeCut}개 뺌` : '');
   const recRow = document.getElementById('opt-rec-row');
   if (recRow) { const show = target === 'rec'; if (show && recRow.style.display === 'none') replayAnim(recRow, 'sets-in'); recRow.style.display = show ? '' : 'none'; if (show) renderRecTiers(); }
@@ -2656,8 +2687,8 @@ function saveNewWords() {
       if(parts.length > 4) parts = [parts[0], parts[1], parts[2], parts.slice(3).join(', ')];
     }
     parts = parts.map(p => p ? p.trim() : "");
-    if (parts[0] === '순서') {
-      const r = parseOrderLine(parts);
+    if (parts[0] === '순서' || parts[0] === '해석') {
+      const r = parts[0] === '해석' ? parseInterpLine(parts) : parseOrderLine(parts);
       if (r.err) { ordErr.push(`${lineNo}번째 줄: ${r.err}`); return; }
       wordList.push({
         id: newId(), num: 9999, ...r.w,
@@ -2686,7 +2717,7 @@ function saveNewWords() {
   const myN = moyangAuto(wordList.slice(before));
   saveToStorage();
   document.getElementById('input-text').value = '';
-  notify((addCount || ordCount ? [addCount ? `한자 ${addCount}개` : '', ordCount ? `순서 문장 ${ordCount}개` : ''].filter(Boolean).join(' · ') + '를 추가했어요' : '추가할 줄이 없어요')
+  notify((addCount || ordCount ? [addCount ? `한자 ${addCount}개` : '', ordCount ? `문장 ${ordCount}개` : ''].filter(Boolean).join(' · ') + '를 추가했어요' : '추가할 줄이 없어요')
          + (myN ? ` · 모양자 힌트 ${myN}자` : '')
          + (ordErr.length ? ` · ${ordErr.length}줄은 건너뜀 (${ordErr[0]})` : ''), { duration: ordErr.length ? 6000 : 2600 });
   renderSources();
@@ -2859,7 +2890,8 @@ function buildSourceCard(src, sIdx, lastChecked) {
   const nOrd = activeWords.filter(isOrd).length;
   const isMixed = nOrd > 0 && !isOrdSrc;
   const unit = isOrdSrc ? '문장' : '자';
-  const tagHTML = isOrdSrc ? '<span class="src-tag">순서</span>' : isMixed ? '<span class="src-tag">문장+한자</span>' : '';
+  const sentTag = activeWords.every(w => !isOrd(w) || hasOrder(w)) ? '순서' : activeWords.some(hasOrder) ? '순서·해석' : '해석';
+  const tagHTML = isOrdSrc ? `<span class="src-tag">${sentTag}</span>` : isMixed ? '<span class="src-tag">문장+한자</span>' : '';
   const countTxt = ws => { const o = ws.filter(isOrd).length; return isMixed ? `문장 ${o} · 한자 ${ws.length - o}` : `${ws.length}${unit}`; };
   const meta = multi ? `${countTxt(activeWords)} · 세트 ${sets.length}개${custom ? ' · 직접 나눔' : ''}` : countTxt(activeWords);
 
@@ -2937,13 +2969,13 @@ function manageRowHTML(item) {
              ${isOrd(item) ? `<input type="text" class="mr-sent" id="edit-hanja-${item.id}" value="${esc(item.hanja)}" onchange="updateWord(${item.id})" aria-label="원문">` : ''}
              ${isOrd(item)
                ? `<textarea id="edit-mean-${item.id}" class="hint-area" rows="1" placeholder="해석" oninput="autoGrow(this)" onchange="updateWord(${item.id})" aria-label="해석">${esc(item.mean)}</textarea>
-                  <input type="text" id="edit-ex-${item.id}" value="${esc(item.ex)}" placeholder="是1 故2 弟子3 …" onchange="updateWord(${item.id})" aria-label="해석 순서">`
+                  <input type="text" id="edit-ex-${item.id}" value="${esc(item.ex)}" placeholder="순서 번호 (없으면 해석만) 예: 是1 故2 弟子3 …" onchange="updateWord(${item.id})" aria-label="해석 순서">`
                : `<input type="text" id="edit-mean-${item.id}" value="${esc(item.mean)}" placeholder="훈음" onchange="updateWord(${item.id})" aria-label="훈음">`}
              <textarea id="edit-hint-${item.id}" class="hint-area" rows="1" placeholder="힌트" oninput="autoGrow(this)" onchange="updateWord(${item.id})" aria-label="힌트">${esc(item.hint)}</textarea>
            </div>
            <div class="mr-actions">
              ${starBtn(item.id, 'icon-star')}
-             <button class="icon-btn" onclick="toggleHiddenManage(${item.id})" title="${item.hidden ? '숨김 해제' : '숨기기'}" aria-label="${item.hidden ? '숨김 해제' : '숨기기'}">${item.hidden ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-2.9 4.1M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 4.2-.9"/></svg>'}</button>
+             ${isOrd(item) ? '' : `<button class="icon-btn" onclick="toggleHiddenManage(${item.id})" title="${item.hidden ? '숨김 해제' : '숨기기'}" aria-label="${item.hidden ? '숨김 해제' : '숨기기'}">${item.hidden ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-2.9 4.1M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 4.2-.9"/></svg>'}</button>`}
              <button class="icon-btn danger" onclick="deleteWord(${item.id})" title="삭제" aria-label="삭제"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
            </div>
          </li>`;
@@ -3014,7 +3046,7 @@ function updateWord(id) {
    if (w && exEl) {
      const ex = exEl.value.trim().split(/\s+/).map(p => p.replace('/', '')).join(' ');
      if (ex !== w.ex) {
-       if (!ordParse(ex).ok) { exEl.value = w.ex; return notify('순서 번호가 1부터 빠짐없이 이어져야 해요'); }
+       if (ex && !ordParse(ex).ok) { exEl.value = w.ex; return notify('순서 번호가 1부터 빠짐없이 이어져야 해요 (비우면 해석 전용 문장)'); }
        w.ex = ex;
        if (w.hanja === h && w.mean === m && (w.hint || '') === hint) { saveToStorage(); return notify('저장했어요', { duration: 1400 }); }
      }
@@ -3072,7 +3104,7 @@ function deleteWord(id) {
 async function deleteScope(src) {
    const count = wordList.filter(w => w.source === src).length;
    const nO = wordList.filter(w => w.source === src && isOrd(w)).length;
-   const what = nO ? (count - nO ? `한자 ${count - nO}개·순서 문장 ${nO}개` : `순서 문장 ${nO}개`) : `한자 ${count}개`;
+   const what = nO ? (count - nO ? `한자 ${count - nO}개·문장 ${nO}개` : `문장 ${nO}개`) : `한자 ${count}개`;
    if (!await uiConfirm({ title: `'${src}' 범위 삭제`, message: `${what}와 학습 기록이 삭제돼요.`, ok: '삭제', danger: true })) return;
    const tombBefore = tombstones.slice();
    const removed = [];
@@ -3119,12 +3151,13 @@ function renderWrongNotes() {
   const itemsO = liveO.filter(pick[reviewMode]);
   const cntA = filterByTarget(live, reviewMode, 'hanja').length;
   const cntB = filterByTarget(live, reviewMode, 'mean').length;
-  const cntO = filterByTarget(liveO, reviewMode, 'order').length;
+  const cntO = filterByTarget(liveO.filter(hasOrder), reviewMode, 'order').length;
+  const cntI = filterByTarget(liveO.filter(hasInterp), reviewMode, 'interp').length;
   const msg = document.getElementById('wrong-count-msg');
   const desc = {
     rec: '푼 기록으로 지금 기억하고 있을 확률을 추정해서, 복습이 필요한 한자를 골라요. 틀린 한자뿐 아니라 맞혔어도 오래 안 봤거나 몇 번 안 푼 한자, 획이 많은 한자도 들어가요.',
-    wrong: '마지막으로 풀었을 때 틀린 한자·순서 문장이에요.',
-    star: '별표한 한자·순서 문장이에요. 퀴즈 카드나 목록의 ☆, 순서 정답 화면에서 한자를 길게 눌러 추가할 수 있어요.'
+    wrong: '마지막으로 풀었을 때 틀린 한자·문장이에요.',
+    star: '별표한 한자·문장이에요. 퀴즈 카드나 목록의 ☆, 순서·해석 정답 화면에서 한자를 길게 눌러 추가할 수 있어요.'
   }[reviewMode];
   msg.textContent = items.length || itemsO.length ? desc : { rec: '이 강도에서는 추천할 한자가 없어요. 강도를 낮추면 더 넓게 볼 수 있어요.', wrong: '틀린 한자·문장이 없어요.', star: '별표한 한자·문장이 없어요. 퀴즈 카드나 목록의 ☆를 눌러 추가하세요.' }[reviewMode];
   const ba = document.getElementById('btn-wrong-quiz-hanja'), bb = document.getElementById('btn-wrong-quiz-mean');
@@ -3132,7 +3165,9 @@ function renderWrongNotes() {
   bb.innerHTML = `훈음 → 한자 <b>${cntB}</b>`; bb.disabled = !cntB;
   const bo = document.getElementById('btn-wrong-quiz-order');
   bo.innerHTML = `순서 <b>${cntO}</b>`; bo.style.display = cntO ? '' : 'none';
-  ba.style.display = bb.style.display = (!items.length && cntO) ? 'none' : '';
+  const bi = document.getElementById('btn-wrong-quiz-interp');
+  bi.innerHTML = `해석 <b>${cntI}</b>`; bi.style.display = cntI ? '' : 'none';
+  ba.style.display = bb.style.display = (!items.length && (cntO || cntI)) ? 'none' : '';
   document.getElementById('wrong-cta').style.display = items.length || itemsO.length ? '' : 'none';
   document.getElementById('btn-clear-wrong').style.display = reviewMode === 'wrong' && (items.length || itemsO.length) ? 'inline-block' : 'none';
 
@@ -3190,7 +3225,7 @@ function renderWrongNotes() {
           <div class="study-num">${dispNum(item)}</div>
           <div class="study-info-area">
             <div class="rv-sent">${esc(item.hanja)}</div>
-            ${item.wrongMean ? `<div class="rv-badges"><span class="chip chip-mean">순서 틀림</span></div>` : ''}
+            ${item.wrongMean || item.wrongHanja ? `<div class="rv-badges">${item.wrongMean ? '<span class="chip chip-mean">순서 틀림</span>' : ''}${item.wrongHanja ? '<span class="chip chip-hanja">해석 틀림</span>' : ''}</div>` : ''}
             ${tl ? `<div class="rv-tl">${esc(tl[1])}</div>` : ''}
           </div>
           ${starBtn(item.id, 'row-star')}
@@ -3232,7 +3267,7 @@ function getFilteredList() {
   let list = filterByTarget(dedupeByHanja(citeFilter(typeFilter(wordList.filter(w => selectedIds.has(String(w.id)) && !w.hidden), qType), qType)
     .sort(bySrcNum())), qTarget, qType);
   if(list.length === 0) {
-    const noun = qType === 'order' ? '문장' : '한자';
+    const noun = isSentType(qType) ? '문장' : '한자';
     notify({ rec: `이 강도에서 추천할 ${noun}이 없어요 · 강도를 낮춰 보세요`, wrong: `틀린 ${noun}이 없어요`, star: `별표한 ${noun}이 없어요` }[qTarget] || `조건에 맞는 ${noun}이 없어요`);
     return null;
   }
@@ -3261,7 +3296,7 @@ function handleStudyClick(event, el) { el.classList.toggle('state-1'); }
 
 // 대상별 거르기 (학습 탭·복습 탭 공통)
 function filterByTarget(list, target, mode) {
-  if (target === 'wrong') return list.filter(w => mode === 'mean' ? w.wrongHanja : w.wrongMean);
+  if (target === 'wrong') return list.filter(w => w[wrongKey(mode)]);
   if (target === 'rec') return recSelect(list, mode);
   if (target === 'star') { const S = getStarSet(); return list.filter(w => S.has(String(w.id))); }
   return list;
@@ -3307,13 +3342,14 @@ function startStudy() {
   if(!raw) return;
   const list = sortForPlay(raw);   // 추천 개수 제한이 적용된 목록을 그대로 사용
 
-  document.getElementById('study-progress').innerText = `총 ${list.length}${qType === 'order' ? '문장' : '자'}`;
+  document.getElementById('study-progress').innerText = `총 ${list.length}${isSentType(qType) ? '문장' : '자'}`;
   const sources = [...new Set(list.map(w => w.source))];
   document.getElementById('study-source').innerText = rangeLabelOf(list);
 
   const container = document.getElementById('study-list-container');
   container.innerHTML = '';
   if (qType === 'order') { container.innerHTML = ordStudyHTML(list); showPlayScreen('study-play'); return; }
+  if (qType === 'interp') { container.innerHTML = interpStudyHTML(list); showPlayScreen('study-play'); return; }
   // 번호순이 아니면(랜덤·필요한 순) 같은 예문끼리 한 묶음으로 모으고, 예문 없는 한자는 맨 뒤 한 묶음으로
   const sequential = qOrderVal() === 'seq';
   const { groupKeys, groups, labels, linked } = groupBySentence(list, !sequential, true);
@@ -3371,7 +3407,14 @@ const qpSelected = new Set();
 // 퀴즈 상단에 보여줄 '이번 퀴즈 설정' (범위 · 대상 · 순서 · 유형)
 let quizCtx = null;
 const TARGET_LABEL = { all: '전체', rec: '추천', wrong: '틀림', star: '별표' };
-const TYPE_NAME = { hanja: '한자→훈음', mean: '훈음→한자', order: '순서' };
+const TYPE_NAME = { hanja: '한자→훈음', mean: '훈음→한자', order: '순서', interp: '해석' };
+// 문장 항목(isOrd): 순서 번호가 있으면 순서 퀴즈, 해석이 있으면 해석 퀴즈에 나옴
+const hasOrder = w => isOrd(w) && ordParse(w.ex).ok;
+const hasInterp = w => isOrd(w) && !!str(w.mean).trim();
+const isSentType = t => t === 'order' || t === 'interp';
+// 기록 칸: 훈음→한자·해석은 sH/wrongHanja, 한자→훈음·순서는 sM/wrongMean
+const statKey = t => (t === 'mean' || t === 'interp') ? 'sH' : 'sM';
+const wrongKey = t => (t === 'mean' || t === 'interp') ? 'wrongHanja' : 'wrongMean';
 
 // 범위 이름: 일부 세트만 골랐으면 세트 이름까지, 많으면 'A 외 N개'
 function rangeLabelOf(list) {
@@ -3468,7 +3511,9 @@ function statsHTML() {
   const status = new Map(dedupeByHanja(live).map(w => [hkey(w), masteryOf(w)]));
   const done = [...status.values()].filter(v => v === 'done').length;
   const liveO = wordList.filter(w => !w.hidden && isOrd(w) && scope.has(w.source));
-  const ordM = w => { const st = w.sM || {}; return !st.s ? 'none' : (!w.wrongMean && st.k >= 2) ? 'done' : 'learning'; };
+  const mOf = (w, k, f) => { const st = w[k] || {}; return !st.s ? 'none' : (!w[f] && st.k >= 2) ? 'done' : 'learning'; };
+  const ordMo = w => mOf(w, 'sM', 'wrongMean'), ordMi = w => mOf(w, 'sH', 'wrongHanja');
+  const ordM = w => hasOrder(w) ? ordMo(w) : ordMi(w);   // 익힌 문장: 순서가 있으면 순서 기준, 해석만 있으면 해석 기준
   const doneO = liveO.filter(w => ordM(w) === 'done').length;
   // 이 시험에서 처음 나온 한자 (다른 시험 범위에 없는 글자)
   let fresh = null;
@@ -3494,15 +3539,19 @@ function statsHTML() {
   const rowOf = src => {
     const ws = live.filter(w => w.source === src), os = liveO.filter(w => w.source === src);
     if (!ws.length && !os.length) return '';
-    const c = { done: 0, learning: 0, none: 0 }, co = { done: 0, learning: 0, none: 0 };
+    const c = { done: 0, learning: 0, none: 0 }, co = { done: 0, learning: 0, none: 0 }, ci = { done: 0, learning: 0, none: 0 };
     ws.forEach(w => c[status.get(hkey(w)) || 'none']++);
-    os.forEach(w => co[ordM(w)]++);
+    const oo = os.filter(hasOrder), oi = os.filter(hasInterp);
+    oo.forEach(w => co[ordMo(w)]++);
+    oi.forEach(w => ci[ordMi(w)]++);
+    const showI = oi.length && (oo.length < os.length || oi.some(w => (w.sH || {}).s));   // 해석: 해석 전용 문장이 있거나 해석을 풀어 봤을 때
     const parts = [];
     if (ws.length) parts.push(`${os.length ? '한자 ' : ''}<b>${pct(c.done, ws.length)}%</b> · ${ws.length}자`);
-    if (os.length) parts.push(`문장 <b>${pct(co.done, os.length)}%</b> · ${os.length}문장`);
+    if (oo.length) parts.push(`순서 <b>${pct(co.done, oo.length)}%</b> · ${oo.length}문장`);
+    if (showI) parts.push(`해석 <b>${pct(ci.done, oi.length)}%</b>${oo.length ? '' : ` · ${oi.length}문장`}`);
     return `<div class="ms-row">
       <div class="ms-top"><span class="ms-name">${esc(src)}</span><span class="ms-pct">${parts.join('<i class="ms-dot">|</i>')}</span></div>
-      ${ws.length ? bar(c, ws.length) : ''}${os.length ? `<div class="ms-sub">${bar(co, os.length)}</div>` : ''}
+      ${ws.length ? bar(c, ws.length) : ''}${oo.length ? `<div class="ms-sub">${bar(co, oo.length)}</div>` : ''}${showI ? `<div class="ms-sub">${bar(ci, oi.length)}</div>` : ''}
     </div>`;
   };
   const groups = exam ? [{ name: '', srcs: exam.srcs }] : (ex.length ? ex : [{ name: '', srcs: all.sort(numSort) }]);
@@ -3544,9 +3593,9 @@ function statsHTML() {
 }
 
 function startReviewQuiz(type) {
-  const base = type === 'order' ? wordList.filter(w => !w.hidden && isOrd(w)) : dedupeByHanja(wordList.filter(w => !w.hidden && !isOrd(w)));
+  const base = isSentType(type) ? typeFilter(wordList.filter(w => !w.hidden), type) : dedupeByHanja(wordList.filter(w => !w.hidden && !isOrd(w)));
   let list = filterByTarget(base, reviewMode, type);
-  if (!list.length) return notify(type === 'order' ? '풀 문장이 없어요' : '풀 한자가 없어요');
+  if (!list.length) return notify(isSentType(type) ? '풀 문장이 없어요' : '풀 한자가 없어요');
   qType = type;
   document.querySelectorAll('input[name="qType"]').forEach(r => r.checked = r.value === type);
   list = reviewMode === 'rec' ? sortByWeakness(list, type)
@@ -3659,6 +3708,7 @@ function loadQuestion() {
     qText.innerHTML = quizSummaryHTML();
     document.getElementById('play-a').style.display = 'none';
     document.getElementById('btn-hide-word').style.display = 'none';
+    document.getElementById('btn-card-edit').style.display = 'none';
     document.getElementById('quiz-panel').style.display = 'none';
     document.getElementById('btn-card-star').style.display = 'none';
     applyWriteMode(false);
@@ -3683,7 +3733,10 @@ function loadQuestion() {
   srcEl.innerText = ctxText() || item.source;
   srcEl.title = srcEl.innerText;
   document.getElementById('quiz-progress-bar').style.width = (currentIndex / currentQuiz.length * 100) + '%';
+  document.getElementById('btn-hide-word').style.display = isOrd(item) ? 'none' : '';   // 문장은 숨기기 없음
+  document.getElementById('btn-card-edit').style.display = 'none';                        // 고치기는 정답을 본 뒤에
   if (qType === 'order') { ordLoad(item); return; }
+  if (qType === 'interp') { interpLoad(item); return; }
   
   const qText = document.getElementById('play-q');
   const aText = document.getElementById('play-a');
@@ -3729,12 +3782,14 @@ function showAnswer() {
   const item = currentQuiz[currentIndex];
   if (!item) return;
   if (qType === 'order') return ordGrade();
+  if (qType === 'interp') return interpReveal();
   const aEl = document.getElementById('play-a');
   if (!wpReveal(item)) {
     aEl.style.display = 'block';
     replayAnim(aEl, 'rise-in');         // ↑ 방향: 아래에서 위로 올라옴
   }
   document.querySelector('#quiz-play .flashcard').classList.add('answered');
+  showEditBtn();
   replayAnim(document.getElementById('grade-btns'), 'pop-in');
   document.getElementById('btn-show-ans').style.display = 'none';
   document.getElementById('grade-btns').style.display = 'flex';
@@ -3776,7 +3831,8 @@ function markAnswer(isCorrect) {
   if (gradingLock) return;
   const item = currentQuiz[currentIndex];
   if (!item) return;
-  if (isOrd(item)) { if (!oq.res) return; ordStopPlay(); }
+  if (qType === 'order') { if (!oq.res) return; ordStopPlay(); }
+  if (qType === 'interp' && !iq.res) return;
   const w = wordList.find(w => w.id === item.id);
   if (w) {
     const mprev = isOrd(w) ? null : learnFrom(featsOf(w, qType), !isCorrect);
@@ -3852,12 +3908,12 @@ function prevQuestion() {
 
 // 채점 결과를 단어에 기록 (현재 퀴즈 유형 기준)
 function setResult(w, isCorrect) {
-  const key = qType === 'mean' ? 'sH' : 'sM';
+  const key = statKey(qType);
   const st = { ...(w[key] || { s: 0, w: 0, k: 0, t: 0 }) };
   st.s++; if (!isCorrect) { st.w++; st.k = 0; } else st.k++;
   st.t = TODAY();
   w[key] = st;
-  if (qType === 'mean') { w.wrongHanja = !isCorrect; w.okHanja = isCorrect; }
+  if (key === 'sH') { w.wrongHanja = !isCorrect; w.okHanja = isCorrect; }
   else { w.wrongMean = !isCorrect; w.okMean = isCorrect; }
   shareState(w);
 }
@@ -3950,8 +4006,8 @@ function setRecLevel(n) {
 }
 
 function weakInfo(w, mode) {
-  const st = (mode === 'mean' ? w.sH : w.sM) || { s: 0, w: 0, k: 0, t: 0 };
-  const wrongNow = mode === 'mean' ? w.wrongHanja : w.wrongMean;
+  const st = w[statKey(mode)] || { s: 0, w: 0, k: 0, t: 0 };
+  const wrongNow = w[wrongKey(mode)];
   const cx = complexity(w.hanja);
   const cxW = Math.pow(cx, 1.5);
   if (!st.s) {
@@ -4010,8 +4066,8 @@ function putModel(m) {
   tombstones.push(MODEL_PREFIX + JSON.stringify({ w, n: m.n, log: m.log.slice(-200) }));
 }
 function featsOf(w, mode) {
-  const st = (mode === 'mean' ? w.sH : w.sM) || EMPTY_STAT();
-  const ot = (mode === 'mean' ? w.sM : w.sH) || EMPTY_STAT();
+  const st = w[statKey(mode)] || EMPTY_STAT();
+  const ot = w[statKey(mode) === 'sH' ? 'sM' : 'sH'] || EMPTY_STAT();
   const s = st.s || 0;
   const days = s ? (st.t ? Math.max(0, TODAY() - st.t) : 3) : 0;   // 날짜 없는 옛 기록은 3일, 처음 보는 한자는 0
   const nMeans = meansOf(w).join(' / ').split(/\s*\/\s*/).filter(Boolean).length;
@@ -4127,9 +4183,11 @@ function groupMap() {
 const groupOf = w => groupMap().get(hkey(w)) || [w];
 // 이 한자의 모든 훈음 (이 단어 것 먼저, 숨김 제외, 중복 제거)
 function meansOf(w) {
-  const out = [w.mean];
-  groupOf(w).forEach(x => { if (x !== w && !x.hidden && x.mean && !out.includes(x.mean)) out.push(x.mean); });
-  return out.filter(Boolean);
+  if (isOrd(w)) return [w.mean].filter(Boolean);
+  // 같은 한자의 훈음을 모으되, '이 시 / 옳을 시'처럼 / 로 나뉜 뜻은 하나씩 겹치지 않게
+  const out = [];
+  [w, ...groupOf(w).filter(x => x !== w && !x.hidden)].forEach(x => str(x.mean).split(/\s*\/\s*/).map(t => t.trim()).filter(Boolean).forEach(t => { if (!out.includes(t)) out.push(t); }));
+  return out;
 }
 // 같은 한자 중 첫 번째만 남김 (목록 순서 유지)
 function dedupeByHanja(list) {
@@ -4156,6 +4214,7 @@ function shareHint(w) {
 // 처음 한 번(그리고 데이터가 들어올 때): 범위마다 달랐던 힌트를 줄바꿈으로 합쳐 같은 내용으로
 function syncDuplicateHints() {
   let changed = stripMoyangPrefix();
+  wordList.forEach(w => { if (isOrd(w) && w.hidden) { w.hidden = false; changed++; } });   // 문장 숨기기는 없앴으므로 숨겨 둔 문장은 다시 보이게
   groupMap().forEach(ws => {
     if (ws.length < 2) return;
     const parts = [];
@@ -4447,20 +4506,23 @@ function ordHanjaMeans(sentence) {
   return out;
 }
 // 학습 설정: 고른 범위에 순서 문장이 있으면 '순서' 유형을 보여 주고, 순서만 골랐으면 자동으로 '순서'
-function typeFilter(list, type) { return type === 'order' ? list.filter(isOrd) : list.filter(w => !isOrd(w)); }
+function typeFilter(list, type) { return type === 'order' ? list.filter(hasOrder) : type === 'interp' ? list.filter(hasInterp) : list.filter(w => !isOrd(w)); }
 function syncTypeOpts() {
   const ids = new Set();
   document.querySelectorAll('.source-cb:checked').forEach(cb => cb.value.split(',').forEach(id => ids.add(id)));
-  let hasOrd = false, hasHan = false;
-  wordList.forEach(w => { if (!w.hidden && ids.has(String(w.id))) { if (isOrd(w)) hasOrd = true; else hasHan = true; } });
+  let hasO = false, hasI = false, hasHan = false;
+  wordList.forEach(w => { if (!w.hidden && ids.has(String(w.id))) { if (isOrd(w)) { if (hasOrder(w)) hasO = true; if (hasInterp(w)) hasI = true; } else hasHan = true; } });
   const radio = t => document.querySelector(`input[name="qType"][value="${t}"]`);
-  if (!radio('order')) return;
-  radio('order').closest('label').style.display = hasOrd ? '' : 'none';
-  ['hanja', 'mean'].forEach(t => radio(t).closest('label').style.display = (hasHan || !hasOrd) ? '' : 'none');
+  if (!radio('order') || !radio('interp')) return;
+  const anySent = hasO || hasI;
+  radio('order').closest('label').style.display = hasO ? '' : 'none';
+  radio('interp').closest('label').style.display = hasI ? '' : 'none';
+  ['hanja', 'mean'].forEach(t => radio(t).closest('label').style.display = (hasHan || !anySent) ? '' : 'none');
   const cur = document.querySelector('input[name="qType"]:checked');
   let want = cur ? cur.value : 'hanja';
-  if (want === 'order' && !hasOrd) want = localStorage.getItem('hanja_last_htype') || 'hanja';
-  if (want !== 'order' && hasOrd && !hasHan) want = 'order';
+  const okT = t => t === 'order' ? hasO : t === 'interp' ? hasI : (hasHan || !anySent);
+  if (!okT(want)) want = isSentType(want) ? (okT(localStorage.getItem('hanja_last_htype') || 'hanja') ? (localStorage.getItem('hanja_last_htype') || 'hanja') : (hasO ? 'order' : 'interp')) : (hasO ? 'order' : 'interp');
+  if (!okT(want)) want = 'hanja';
   if (!cur || cur.value !== want) radio(want).checked = true;
 }
 
@@ -4496,11 +4558,16 @@ function ordDrawTiles(item, just) {
   box.innerHTML = info.toks.map((t, j) => {
     const p = oq.sel.indexOf(j);
     let cls = '';
-    let badge = p;
+    let badge = p, my = -1;
     if (oq.res && !oq.sel.length) { badge = info.seq.indexOf(j); cls = 'lit'; }   // 고르지 않고 정답만 본 경우: 정답 순서 번호
-    else if (oq.res) cls = (p >= 0 && correct[p] === t) ? 'ok' : 'no';           // 정답 보기: 맞는 자리 초록, 틀린 자리 빨강 (기록은 직접 누름)
+    else if (oq.res) {
+      // 정답 보기: 맞는 조각은 초록(내 번호), 틀린 조각은 초록 = 원래 번호 + 빨강 = 내가 누른 번호
+      const ok = p >= 0 && correct[p] === t;
+      cls = ok ? 'ok' : 'no';
+      if (!ok) { badge = info.seq.indexOf(j); my = p; }
+    }
     else if (p >= 0) cls = 'sel';
-    return `<button type="button" class="ord-tile ${cls}" style="--d:${j * 26}ms" onclick="ordTap(${j})">${esc(t)}${badge >= 0 ? `<span class="ord-badge">${badge + 1}</span>` : ''}</button>`;
+    return `<button type="button" class="ord-tile ${cls}" style="--d:${j * 26}ms" onclick="ordTap(${j})">${esc(t)}${badge >= 0 ? `<span class="ord-badge">${badge + 1}</span>` : ''}${my >= 0 ? `<span class="ord-badge my">${my + 1}</span>` : ''}</button>`;
   }).join('');
 }
 function ordTap(j) {
@@ -4526,9 +4593,9 @@ function ordGrade() {
   const full = oq.sel.length === correct.length;
   const wrongN = oq.sel.length ? correct.filter((t, i) => info.toks[oq.sel[i]] !== t).length : 0;
   oq.res = 'shown';   // 정답 보기 = 채점 결과를 보여 줌. 맞음/틀림 기록은 아래 버튼으로 직접
+  showEditBtn();
   ordDrawTiles(item, true);
   document.getElementById('oq-tools').style.display = 'none';
-  const hj = ordHanjaMeans(item.hanja);
   const fb = document.getElementById('oq-fb');
   fb.innerHTML = `
     <div class="ord-fb">
@@ -4538,11 +4605,10 @@ function ordGrade() {
         <div class="ord-spd">${[['slow', '느림'], ['mid', '보통'], ['fast', '빠름']].map(([k, l]) => `<button type="button" data-s="${k}" class="${k === ordSpeed ? 'on' : ''}" onclick="ordSetSpeed('${k}')">${l}</button>`).join('')}</div>
       </div>
       ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
-      <div class="ord-ans">${correct.map((t, i) => `<span><i>${i + 1}</i>${esc(t)}</span>`).join('')}</div>
-      <div class="ord-hj">${hj.map(x => x.w
-        ? `<button type="button" class="hj-chip${isStarred(x.w.id) ? ' on' : ''}" data-star-id="${x.w.id}" onclick="ordHjTap(this, ${x.w.id})" onpointerdown="hjPressStart(this, ${x.w.id})" onpointerup="hjPressEnd()" onpointerleave="hjPressEnd()" onpointercancel="hjPressEnd()" oncontextmenu="event.preventDefault()"><b>${esc(x.c)}</b><i>${esc(x.m)}</i></button>`
-        : `<div class="none"><b>${esc(x.c)}</b><i>목록에 없음</i></div>`).join('')}</div>
-      ${hj.some(x => x.w) ? `<div class="ord-hjd" id="oq-hjd" style="display:none"></div><div class="ord-hj-tip">한자를 누르면 힌트 · 길게 누르면 별표</div>` : ''}
+      ${oq.sel.length && wrongN ? `<div class="ord-ans-row"><b>정답</b><div class="ord-ans">${correct.map((t, i) => `<span><i>${i + 1}</i>${esc(t)}</span>`).join('')}</div></div>
+      <div class="ord-ans-row"><b>내 답</b><div class="ord-ans mine">${oq.sel.map((j, i) => `<span class="${info.toks[j] === correct[i] ? '' : 'bad'}"><i>${i + 1}</i>${esc(info.toks[j])}</span>`).join('')}</div></div>`
+        : `<div class="ord-ans">${correct.map((t, i) => `<span><i>${i + 1}</i>${esc(t)}</span>`).join('')}</div>`}
+      ${hjChipsHTML(item.hanja)}
     </div>`;
   document.getElementById('btn-show-ans').style.display = 'none';
   const gb = document.getElementById('grade-btns');
@@ -4557,6 +4623,126 @@ function ordGrade() {
   if (oq.sel.length) replayAnim(document.querySelector('#quiz-play .flashcard'), full && !wrongN ? 'flash-ok' : 'flash-no');
   if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
 }
+// 정답 화면의 한자 칸 (순서·해석 공통)
+function hjChipsHTML(sentence) {
+  const hj = ordHanjaMeans(sentence);
+  return `<div class="ord-hj">${hj.map(x => x.w
+        ? `<button type="button" class="hj-chip${isStarred(x.w.id) ? ' on' : ''}" data-star-id="${x.w.id}" onclick="ordHjTap(this, ${x.w.id})" onpointerdown="hjPressStart(this, ${x.w.id})" onpointerup="hjPressEnd()" onpointerleave="hjPressEnd()" onpointercancel="hjPressEnd()" oncontextmenu="event.preventDefault()"><b>${esc(x.c)}</b><i>${esc(x.m)}</i></button>`
+        : `<div class="none"><b>${esc(x.c)}</b><i>목록에 없음</i></div>`).join('')}</div>
+      ${hj.some(x => x.w) ? `<div class="ord-hjd" id="oq-hjd" style="display:none"></div><div class="ord-hj-tip">한자를 누르면 힌트 · 길게 누르면 별표</div>` : ''}`;
+}
+
+/* ---------- 정답 화면에서 바로 고치기 (한자·순서·해석 공통) ---------- */
+function showEditBtn() { const b = document.getElementById('btn-card-edit'); if (b) { b.style.display = ''; replayAnim(b, 'pop-in'); } }
+async function quizEditCurrent() {
+  flushAdvance();
+  const item = currentQuiz[currentIndex];
+  const w = item && wordList.find(x => x.id === item.id);
+  if (!w) return;
+  const sent = isOrd(w);
+  const f = (id, label, val, rows, ph = '', cls = '') => `<label class="qe-f"><span>${label}</span>${rows
+      ? `<textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}">${esc(val || '')}</textarea>`
+      : `<input id="${id}" class="${cls}" value="${esc(val || '')}" placeholder="${esc(ph)}" autocomplete="off">`}</label>`;
+  const html = sent
+    ? f('qe-h', '원문', w.hanja, 0, '', 'big') + f('qe-m', '해석 (한 줄에 하나 · "직역: …"처럼 앞에 이름을 붙여도 돼요)', w.mean, 3)
+      + f('qe-x', '순서 번호', w.ex, 0, '예: 是1 故2 弟子3 … (비우면 해석 전용)') + f('qe-n', '각주', w.hint, 2)
+    : f('qe-h', '한자', w.hanja, 0, '', 'big') + f('qe-m', '훈음', w.mean, 0, '예: 이 시 / 옳을 시')
+      + f('qe-e', '예문', w.ex, 0) + f('qe-n', '힌트', w.hint, 2);
+  const r = await uiDialog({
+    title: sent ? '문장 고치기' : '한자 고치기', html,
+    message: sent ? '' : '같은 한자는 힌트를 함께 써요. 훈음은 이 범위의 한자만 바뀌어요.',
+    buttons: [{ label: '취소', value: false, style: 'outline', cancel: true }, { label: '저장', value: true, style: 'primary' }],
+    collect: bg => ({ h: bg.querySelector('#qe-h').value.trim(), m: bg.querySelector('#qe-m').value.trim(),
+                      x: (bg.querySelector('#qe-x') || bg.querySelector('#qe-e')).value.trim(), n: bg.querySelector('#qe-n').value.trim() })
+  });
+  if (!r || !r.value) return;
+  const d = r.data;
+  if (!d.h) return notify(sent ? '원문은 비울 수 없어요' : '한자는 비울 수 없어요');
+  let ex = d.x;
+  if (sent) {
+    ex = d.x.split(/\s+/).filter(Boolean).map(p => p.replace('/', '')).join(' ');
+    if (ex && !ordParse(ex).ok) return notify('순서 번호가 1부터 빠짐없이 이어져야 해요 · 저장하지 않았어요');
+    if (!ex && !d.m) return notify('순서 번호와 해석이 둘 다 비면 문장을 풀 수 없어요 · 저장하지 않았어요');
+  }
+  const before = { hanja: w.hanja, mean: w.mean, ex: w.ex, hint: w.hint || '' };
+  if (before.hanja === d.h && before.mean === d.m && before.ex === ex && before.hint === d.n) return;
+  if (w.origin === 'friend' && (w.hanja !== d.h || w.mean !== d.m)) w.userEdited = true;
+  w.hanja = d.h; w.mean = d.m; w.ex = ex; w.hint = d.n;
+  Object.assign(item, { hanja: w.hanja, mean: w.mean, ex: w.ex, hint: w.hint });
+  if (before.hanja !== w.hanja) { invalidateGroups(); syncDuplicateStats(); }
+  else if (before.hint !== w.hint) shareHint(w);
+  saveToStorage(); renderSources(); renderWrongNotes();
+  // 지금 보이는 정답 다시 그리기
+  if (qType === 'order') {
+    if (!hasOrder(w)) { notify('순서 번호를 지워서 이 문장은 이제 해석 퀴즈에만 나와요'); }
+    else {
+      const sel = before.ex === w.ex && before.hanja === w.hanja ? oq.sel.slice() : [];
+      ordLoad(item); oq.sel = sel; ordDrawTiles(item); ordGrade();
+    }
+  } else if (qType === 'interp') {
+    document.querySelector('#play-q .oq-sent').textContent = w.hanja;
+    iq.res = false; interpReveal();
+  } else {
+    const qIsHanja = qType === 'hanja', all = meansOf(item).join(' / ');
+    document.getElementById('play-q').innerText = qIsHanja ? item.hanja : all;
+    const a = document.getElementById('play-a');
+    a.innerText = qIsHanja ? all : item.hanja;
+    if (document.getElementById('quiz-play').classList.contains('writing-layout')) wpReveal(item);
+    const exD = document.getElementById('quiz-ex-text'), exv = exOf(item);
+    const exO = exv.text ? ordOfKey(sentKey(exv.text)) : null, exTl = exO ? ordLines(exO.mean)[0] : null;
+    if (exv.text) { exD.style.display = 'block'; exD.innerHTML = esc(exv.text) + (exv.linked ? LINK_TAG : '') + (exTl ? `<div class="ex-tl">${esc(exTl[1])}</div>` : ''); }
+    else exD.style.display = 'none';
+    const hi = document.getElementById('quiz-hint-input'); if (hi) { hi.value = item.hint || ''; autoGrow(hi); }
+  }
+  showEditBtn();
+  replayAnim(document.querySelector('#quiz-play .flashcard'), 'saved-flash');
+  notify('고쳤어요', { duration: 1400 });
+}
+
+/* ---------- 해석 퀴즈: 문장을 보고 해석해 본 뒤 정답 보기 → 직접 채점 ---------- */
+const iq = { res: false };
+function interpLoad(item) {
+  iq.res = false;
+  document.querySelector('#quiz-play .flashcard').classList.add('ord-mode');
+  document.getElementById('quiz-play').classList.add('ord-q');
+  const qText = document.getElementById('play-q');
+  const aText = document.getElementById('play-a');
+  qText.className = 'q-text q-order';
+  qText.innerHTML = `<div class="oq-sent iq-sent">${esc(item.hanja)}</div>
+    <textarea id="iq-mine" class="iq-mine" rows="2" placeholder="내 해석 (적지 않고 머릿속으로만 해도 돼요)" oninput="autoGrow(this)"></textarea>`;
+  aText.style.display = 'none'; aText.innerHTML = '';
+  const ans = document.getElementById('btn-show-ans');
+  ans.textContent = '정답 보기'; ans.style.display = 'block';
+  document.getElementById('grade-btns').style.display = 'none';
+  document.getElementById('btn-show-hint').style.display = 'none';
+  document.getElementById('quiz-ex-text').style.display = 'none';
+  document.getElementById('quiz-hint-text').style.display = 'none';
+  document.getElementById('quiz-hint-edit-area').style.display = 'none';
+}
+function interpReveal() {
+  const item = currentQuiz[currentIndex];
+  if (!item || iq.res) return;
+  iq.res = true;
+  showEditBtn();
+  const mine = document.getElementById('iq-mine');
+  if (mine) { mine.readOnly = true; if (!mine.value.trim()) mine.style.display = 'none'; }
+  const aText = document.getElementById('play-a');
+  aText.className = 'ans-text iq-ans';
+  aText.innerHTML = `<div class="ord-fb">
+      ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
+      ${item.hint ? `<div class="os-notes">${esc(item.hint).replace(/\n/g, '<br>')}</div>` : ''}
+      ${hjChipsHTML(item.hanja)}
+    </div>`;
+  aText.style.display = 'block';
+  replayAnim(aText, 'rise-in');
+  document.querySelector('#quiz-play .flashcard').classList.add('answered');
+  document.getElementById('btn-show-ans').style.display = 'none';
+  const gb = document.getElementById('grade-btns');
+  gb.style.display = 'flex';
+  replayAnim(gb, 'pop-in');
+  if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
+}
+
 // 정답 화면의 한자 칸: 누르면 힌트·모양자, 길게 누르면 별표
 let hjPress = null;
 function hjPressStart(el, id) {
@@ -4639,6 +4825,24 @@ function ordStudyHTML(list) {
   }).join('');
 }
 
+function interpStudyHTML(list) {
+  return list.map((item, i) => `
+      <div class="ord-study">
+        <div class="os-head"><span class="os-no">${i + 1}</span><div class="os-sent">${esc(item.hanja)}</div>${starBtn(item.id, 'row-star')}</div>
+        <div class="study-mean os-ans state-1" onclick="handleStudyClick(event, this)">
+          ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
+          ${item.hint ? `<div class="os-notes">${esc(item.hint).replace(/\n/g, '<br>')}</div>` : ''}
+        </div>
+        ${(() => { const hs = hanjaOfSentence(item); return hs.length ? `<div class="os-hj hide" onclick="this.classList.toggle('hide')">${hs.map(w => `<span><b>${esc(w.hanja)}</b><i>${esc([...new Set(meansOf(w).join(' / ').split(/\s*\/\s*/).filter(Boolean))].join(' / '))}</i></span>`).join('')}</div>` : ''; })()}
+      </div>`).join('');
+}
+// 단어 추가: 해석|범위|원문|해석|각주  — 순서 번호 없이 해석만 있는 문장
+function parseInterpLine(parts) {
+  const [, src, sent, trans, notes] = parts;
+  if (!src || !sent || !trans) return { err: '칸이 부족해요 (해석|범위|원문|해석|각주)' };
+  const br = s => String(s || '').split(/\s*\/\/\s*/).map(x => x.trim()).filter(Boolean).join('\n');
+  return { w: { hanja: sent.trim(), mean: br(trans), source: src.trim(), ex: '', hint: br(notes) } };
+}
 // 단어 추가: 순서|범위|원문|조각번호|해석|각주  (해석·각주 안의 줄바꿈은 //)
 function parseOrderLine(parts) {
   const [, src, sent, spec, trans, notes] = parts;
@@ -6026,6 +6230,7 @@ function wpReveal(item) {
   const card = document.querySelector('#quiz-play .flashcard');
   card.addEventListener('click', e => {
     if (e.target.closest('button') || e.target.closest('.write-pad') || currentIndex >= currentQuiz.length) return;
+    if (isSentType(qType)) return;   // 순서·해석: 조각 사이를 잘못 눌러도 정답이 열리지 않게 (정답 보기 버튼으로만)
     if (document.getElementById('btn-show-ans').style.display !== 'none') showAnswer();
   });
 })();
@@ -6041,11 +6246,13 @@ document.addEventListener('keydown', function(e) {
   if(e.code === 'KeyZ' && document.querySelector('#quiz-play .flashcard.writing')) { e.preventDefault(); wpUndo(); return; }
   if(e.code === 'KeyX' && document.querySelector('#quiz-play .flashcard.writing')) { e.preventDefault(); wpClear(); return; }
   if(e.key === 'Escape') { e.preventDefault(); quitQuiz(); return; }
-  if (qType === 'order' && currentQuiz[currentIndex]) {
-    const next = !!oq.res;
+  if (isSentType(qType) && currentQuiz[currentIndex]) {
+    const next = qType === 'order' ? !!oq.res : !!iq.res;
+    if (document.activeElement && document.activeElement.id === 'iq-mine' && !['Escape'].includes(e.key) && !(e.code === 'Enter' && (e.metaKey || e.ctrlKey))) return;   // 해석 적는 중에는 키 그대로
+    if (!next && e.code === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); showAnswer(); return; }
     if (next && e.code === 'ArrowLeft') { e.preventDefault(); markAnswer(false); }
     else if (next && e.code === 'ArrowRight') { e.preventDefault(); markAnswer(true); }
-    else if (!next && ['ArrowUp', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); ordGrade(); }
+    else if (!next && ['ArrowUp', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); showAnswer(); }
     else if (!next && e.code === 'ArrowDown' && document.getElementById('btn-show-hint').style.display !== 'none') { e.preventDefault(); showQuizHint(); }
     return;
   }
