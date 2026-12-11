@@ -593,6 +593,12 @@
   .fm-row.sel { background: var(--secondary); }
   .fm-rname { flex: 1; min-width: 0; font-size: 0.93rem; font-weight: 600; color: var(--text); word-break: keep-all; }
   .fm-rcount { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .fm-rmove { display: inline-flex; gap: 2px; margin: -6px -8px -6px 0; }
+  .fm-ibtn.sm { width: 32px; height: 32px; }
+  .fm-ibtn:disabled { opacity: 0.25; }
+  .fm-row.moved { animation: fmMoved 0.6s ease; }
+  @keyframes fmMoved { 0% { background: rgba(49,130,246,0.18); } 100% { background: transparent; } }
+  .fm-sortreset { display: block; width: 100%; margin: 0; padding: 10px 14px; border-top: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-align: left; border-radius: 0; }
   .fm-empty { padding: 14px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: center; }
   .fm-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--bg); }
   .fm-foot button { width: auto; margin: 0; padding: 13px 20px; }
@@ -1336,7 +1342,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.09-5';
+const APP_VERSION = '2026.12.11-3';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -2679,7 +2685,10 @@ function hanjaOfSentence(o) {
 function linkedSentences(w) {
   const h = str(w.hanja).trim();
   if (!h || isOrd(w)) return [];
-  return (ordSentIndex().get(Array.from(h)[0]) || []).filter(o => str(o.hanja).includes(h));
+  const L = (ordSentIndex().get(Array.from(h)[0]) || []).filter(o => str(o.hanja).includes(h));
+  // 문장과 합친 범위의 한자는 그 범위 안 문장에서만 찾음 (다른 범위 문장이 섞여 보이지 않게)
+  if (!ordSentIdx.ordSrcs) ordSentIdx.ordSrcs = new Set(wordList.filter(isOrd).map(o => o.source));
+  return ordSentIdx.ordSrcs.has(w.source) ? L.filter(o => o.source === w.source) : L;
 }
 function exOf(w) {
   if (isOrd(w) || str(w.ex).trim()) return { text: str(w.ex), linked: false };
@@ -2774,6 +2783,7 @@ function buildSourceCard(src, sIdx, lastChecked) {
   const safeSrc = 'src_' + sIdx;
   const card = document.createElement('div');
   card.className = 'src-card';
+  card.dataset.src = src;
   const multi = sets.length > 1;
   const isOrdSrc = activeWords.every(isOrd);
   const nOrd = activeWords.filter(isOrd).length;
@@ -3126,6 +3136,12 @@ async function clearWrongNotes() {
   } } });
 }
 
+// 범위 → 번호 순 정렬. 범위 순서는 학습 탭에 보이는 순서(폴더에서 직접 정한 순서 포함)
+function bySrcNum() {
+  const rank = new Map([...document.querySelectorAll('#quiz-setup .src-card')].map((c, i) => [c.dataset.src, i]));
+  const rk = sr => rank.has(sr) ? rank.get(sr) : 1e9;
+  return (a, b) => a.source !== b.source ? (rk(a.source) - rk(b.source)) || a.source.localeCompare(b.source, 'ko', { numeric: true }) : a.num - b.num;
+}
 function getFilteredList() {
   const checkedBoxes = document.querySelectorAll('.source-cb:checked');
   if(checkedBoxes.length === 0) { notify('범위를 하나 이상 선택하세요'); return null; }
@@ -3138,7 +3154,7 @@ function getFilteredList() {
   qType = document.querySelector('input[name="qType"]:checked').value;
   
   let list = filterByTarget(dedupeByHanja(typeFilter(wordList.filter(w => selectedIds.has(String(w.id)) && !w.hidden), qType)
-    .sort((a, b) => a.source !== b.source ? a.source.localeCompare(b.source, 'ko', { numeric: true }) : a.num - b.num)), qTarget, qType);
+    .sort(bySrcNum())), qTarget, qType);
   if(list.length === 0) {
     const noun = qType === 'order' ? '문장' : '한자';
     notify({ rec: `이 강도에서 추천할 ${noun}이 없어요 · 강도를 낮춰 보세요`, wrong: `틀린 ${noun}이 없어요`, star: `별표한 ${noun}이 없어요` }[qTarget] || `조건에 맞는 ${noun}이 없어요`);
@@ -3196,7 +3212,7 @@ function sortForPlay(list) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   } else {
     // 범위 이름은 숫자를 숫자로 비교 (추구 2주차 → 추구 10주차 순)
-    list.sort((a,b) => a.source !== b.source ? a.source.localeCompare(b.source, 'ko', { numeric: true }) : a.num - b.num);
+    list.sort(bySrcNum());
   }
   return list;
 }
@@ -4068,7 +4084,7 @@ const normMean = m => str(m).replace(/[\s·.,()（）\[\]]/g, '');
 function dupGroups() {
   const out = [];
   groupMap().forEach((ws, k) => {
-    const live = ws.filter(w => !w.hidden);
+    const live = ws.filter(w => !w.hidden && !isOrd(w));   // 순서 문장은 '겹치는 한자'에서 뺌
     if (live.length < 2) return;
     const means = [...new Set(live.map(w => w.mean))];
     out.push({ k, ws: live, means, diff: means.length > 1, cosmetic: means.length > 1 && new Set(means.map(normMean)).size === 1 });
@@ -4508,12 +4524,12 @@ function getFolders() {
   if (!t) return [];
   try {
     const o = JSON.parse(t.slice(FOLDER_PREFIX.length));
-    return (Array.isArray(o.list) ? o.list : []).map(f => ({ id: String(f.id), name: String(f.name || '폴더'), srcs: (f.srcs || []).map(String) }));
+    return (Array.isArray(o.list) ? o.list : []).map(f => ({ id: String(f.id), name: String(f.name || '폴더'), srcs: (f.srcs || []).map(String), manual: !!f.manual }));
   } catch(e) { return []; }
 }
 function putFolders(list) {
   tombstones = tombstones.filter(x => !x.startsWith(FOLDER_PREFIX));
-  if (list.length) tombstones.push(FOLDER_PREFIX + JSON.stringify({ list: list.map(f => ({ id: f.id, name: f.name, srcs: [...new Set(f.srcs)] })) }));
+  if (list.length) tombstones.push(FOLDER_PREFIX + JSON.stringify({ list: list.map(f => ({ id: f.id, name: f.name, srcs: [...new Set(f.srcs)], ...(f.manual ? { manual: true } : {}) })) }));
 }
 /* ---------- 순서 범위 ↔ 한자 범위 합치기 ----------
    순서 범위의 문장이 예문으로 가장 많이 들어 있는 한자 범위를 짝으로 찾아, 문장을 그 범위로 옮김.
@@ -4641,10 +4657,15 @@ async function openUnmergeTool() {
 }
 
 // 지금 있는 범위 기준으로 폴더 구성 (한 범위는 폴더 하나에만)
+// 폴더 안 범위 순서: 직접 정한 순서가 있으면 그대로, 없으면 이름(번호)순
+function folderSrcs(f, have) {
+  const srcs = f.srcs.filter(sr => !have || have.has(sr));
+  return f.manual ? srcs : srcs.sort(numSort);
+}
 function folderLayout(sources) {
   const have = new Set(sources), used = new Set();
   const folders = getFolders().map(f => {
-    const srcs = f.srcs.filter(sr => have.has(sr) && !used.has(sr)).sort(numSort);
+    const srcs = folderSrcs(f, have).filter(sr => !used.has(sr));
     srcs.forEach(sr => used.add(sr));
     return { ...f, srcs };
   });
@@ -4716,8 +4737,10 @@ function renderFolderEditor() {
   wordList.forEach(w => { if (!w.hidden) counts[w.source] = (counts[w.source] || 0) + 1; });
   const { folders, loose } = folderLayout(sources);
   const all = getFolders();   // 빈 폴더도 보여 줌
-  const row = sr => `<div class="fm-row${fmSel.has(sr) ? ' sel' : ''}" data-src="${esc(sr)}" onclick="fmToggle(this.dataset.src)">
-      <input type="checkbox" tabindex="-1" ${fmSel.has(sr) ? 'checked' : ''}><span class="fm-rname">${esc(sr)}</span><span class="fm-rcount">${counts[sr] || 0}자</span></div>`;
+  const row = (sr, i, arr, fid) => `<div class="fm-row${fmSel.has(sr) ? ' sel' : ''}" data-src="${esc(sr)}" onclick="fmToggle(this.dataset.src)">
+      <input type="checkbox" tabindex="-1" ${fmSel.has(sr) ? 'checked' : ''}><span class="fm-rname">${esc(sr)}</span><span class="fm-rcount">${counts[sr] || 0}자</span>${fid && arr.length > 1 ? `<span class="fm-rmove">
+        <button class="fm-ibtn sm" onclick="event.stopPropagation(); fmMoveSrc('${esc(fid)}', this.closest('.fm-row').dataset.src, -1)" ${i === 0 ? 'disabled' : ''} aria-label="위로">${FM_ICON.up}</button>
+        <button class="fm-ibtn sm" onclick="event.stopPropagation(); fmMoveSrc('${esc(fid)}', this.closest('.fm-row').dataset.src, 1)" ${i === arr.length - 1 ? 'disabled' : ''} aria-label="아래로">${FM_ICON.down}</button></span>` : ''}</div>`;
   const pickAll = (srcs) => {
     const n = srcs.filter(sr => fmSel.has(sr)).length;
     return `<input type="checkbox" tabindex="-1" ${n && n === srcs.length ? 'checked' : ''} ${n && n < srcs.length ? 'data-ind="1"' : ''}>`;
@@ -4734,13 +4757,14 @@ function renderFolderEditor() {
         <button class="fm-ibtn" onclick="fmReorder('${esc(f0.id)}', 1)" ${i === all.length - 1 ? 'disabled' : ''} title="아래로" aria-label="아래로">${FM_ICON.down}</button>
         <button class="fm-ibtn danger" onclick="fmDelete('${esc(f0.id)}')" title="폴더 삭제" aria-label="폴더 삭제">${FM_ICON.del}</button>
       </div>
-      ${srcs.length ? srcs.map(row).join('') : '<div class="fm-empty">비어 있음</div>'}
+      ${srcs.length ? srcs.map((sr, j, arr) => row(sr, j, arr, f0.id)).join('') : '<div class="fm-empty">비어 있음</div>'}
+      ${f0.manual && srcs.length > 1 ? `<button class="fm-sortreset" onclick="fmSortReset('${esc(f0.id)}')">직접 정한 순서 · 이름순으로 되돌리기</button>` : ''}
     </div>`;
   });
   if (loose.length) {
     html += `<div class="fm-folder fm-loose">
       <div class="fm-fhead"><div class="fm-pick" onclick="fmToggleGroup('')">${pickAll(loose)}<span class="fm-fname">${all.length ? '폴더 밖' : '범위'}</span><span class="fm-fcount">${loose.length}</span></div></div>
-      ${loose.map(row).join('')}
+      ${loose.map((sr, j, arr) => row(sr, j, arr, '')).join('')}
     </div>`;
   }
   const list = document.getElementById('fm-list');
@@ -4756,6 +4780,31 @@ function renderFolderEditor() {
   cnt.textContent = n ? `${n}개 선택` : '범위를 골라 이동';
   cnt.classList.toggle('none', !n);
   document.getElementById('fm-move').disabled = !n;
+}
+// 폴더 안에서 범위 한 칸 위/아래로 (처음 움직이면 그때부터 직접 정한 순서로 기억)
+function fmMoveSrc(fid, sr, d) {
+  const list = getFolders();
+  const f = list.find(x => x.id === fid);
+  if (!f) return;
+  const have = new Set(wordList.map(w => w.source));
+  const order = folderSrcs(f, have);
+  const i = order.indexOf(sr), j = i + d;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  f.srcs = [...order, ...f.srcs.filter(x => !have.has(x))];
+  f.manual = true;
+  putFolders(list);
+  fmCommit();
+  const el = document.querySelector(`#fm-list .fm-row[data-src="${CSS.escape(sr)}"]`);
+  if (el) { el.classList.add('moved'); el.scrollIntoView({ block: 'nearest' }); }
+}
+function fmSortReset(fid) {
+  const list = getFolders();
+  const f = list.find(x => x.id === fid);
+  if (!f) return;
+  f.manual = false;
+  putFolders(list);
+  fmCommit('이름순으로 되돌렸어요');
 }
 function fmToggle(sr) {
   if (fmSel.has(sr)) fmSel.delete(sr); else fmSel.add(sr);
@@ -5209,7 +5258,7 @@ function hlScope() {
   if (v.startsWith(FOLDER_OPT)) {
     const f = getFolders().find(x => x.id === v.slice(FOLDER_OPT.length));
     const have = new Set(wordList.map(w => w.source));
-    return { single: '', srcs: f ? f.srcs.filter(sr => have.has(sr)).sort(numSort) : [] };
+    return { single: '', srcs: f ? folderSrcs(f, have) : [] };
   }
   return { single: v, srcs: v ? [v] : null };
 }
