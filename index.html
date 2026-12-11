@@ -785,6 +785,11 @@
     .app-container.landscape .flashcard .q-text.is-hanja, .app-container.landscape .flashcard .ans-text.is-hanja { font-size: clamp(9rem, 10vw, 15rem); }
     .app-container.landscape .flashcard .q-text.is-mean, .app-container.landscape .flashcard .ans-text.is-mean { font-size: clamp(3.2rem, 3.4vw, 4.6rem); }
     .app-container.landscape .quiz-action-slot { height: 72px; }
+    /* 순서 문제: 문장·조각이 길어서 카드를 넓게, 오른쪽(채점·힌트) 칸은 좁게 */
+    .app-container.landscape #quiz-play.ord-q .quiz-flashcard-area { flex: 2.3; }
+    .app-container.landscape #quiz-play.ord-q .quiz-layout { gap: 24px; }
+    .app-container.landscape #quiz-play.ord-q .oq-sent { font-size: 1.9rem; }
+    .app-container.landscape #quiz-play.ord-q .ord-tile { height: 76px; min-width: 72px; font-size: 2.4rem; padding: 0 16px; }
     .app-container.landscape .study-hanja { font-size: 3.4rem; min-width: 84px; }
     .app-container.landscape .hl-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
   }
@@ -835,9 +840,9 @@
   /* ---------- 순서 맞추기 (퀴즈·학습) ---------- */
   .flashcard.ord-mode { justify-content: flex-start; padding: 54px 18px 20px; min-height: 0; }
   .flashcard .q-text.q-order { font-size: 1rem; font-weight: 600; margin: 0; width: 100%; color: var(--text); line-height: 1.5; }
-  .oq-sent { font-size: 1.2rem; font-weight: 800; color: var(--text); line-height: 1.55; word-break: keep-all; }
-  .ord-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 18px 0 6px; }
-  .ord-tile { position: relative; width: auto; min-width: 52px; height: 56px; margin: 0; padding: 0 12px; border-radius: 13px; background: var(--card); border: 1.5px solid var(--border); color: var(--text); font-size: 1.6rem; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.2s; -webkit-user-select: none; user-select: none; }
+  .oq-sent { font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1.5; word-break: keep-all; }
+  .ord-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 11px; margin: 22px 0 8px; }
+  .ord-tile { position: relative; width: auto; min-width: 64px; height: 68px; margin: 0; padding: 0 14px; border-radius: 15px; background: var(--card); border: 1.5px solid var(--border); color: var(--text); font-size: 2.05rem; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.2s; -webkit-user-select: none; user-select: none; }
   .ord-tile:active { transform: scale(0.94); }
   .ord-tile.sel { background: #191f28; border-color: #191f28; color: #fff; }
   body.dark-mode .ord-tile.sel { background: #f1f5f9; border-color: #f1f5f9; color: #191f28; }
@@ -847,7 +852,7 @@
   .ord-tile.dim { opacity: 0.25; }
   .ord-tile.lit { opacity: 1; border-color: var(--text); border-width: 2px; animation: ordLit 0.32s cubic-bezier(.3,1.4,.6,1); }
   .ord-tiles.just .ord-tile.ok, .ord-tiles.just .ord-tile.no { animation: ordLit 0.34s cubic-bezier(.3,1.4,.6,1) both; animation-delay: var(--d, 0ms); }
-  .ord-badge { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #191f28; color: #fff; font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--card); animation: ordBadge 0.22s cubic-bezier(.3,1.5,.6,1) both; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .ord-badge { position: absolute; top: -9px; right: -9px; min-width: 23px; height: 23px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #191f28; color: #fff; font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--card); animation: ordBadge 0.22s cubic-bezier(.3,1.5,.6,1) both; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
   body.dark-mode .ord-badge { background: #f1f5f9; color: #191f28; }
   .ord-tile.ok .ord-badge { background: var(--success); color: #fff; } .ord-tile.no .ord-badge { background: var(--danger); color: #fff; }
   .oq-tools { display: flex; justify-content: flex-end; }
@@ -1381,7 +1386,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.11-11';
+const APP_VERSION = '2026.12.11-12';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -3659,6 +3664,8 @@ function loadQuestion() {
     applyWriteMode(false);
     ['btn-show-ans','grade-btns','btn-show-hint','quiz-ex-text','quiz-hint-text','quiz-hint-edit-area'].forEach(id => document.getElementById(id).style.display = 'none');
     document.querySelector('#quiz-play .flashcard').classList.remove('ord-mode');
+  document.getElementById('quiz-play').classList.remove('ord-q');
+    document.getElementById('quiz-play').classList.remove('ord-q');
     ordStopPlay();
     return;
   }
@@ -3666,6 +3673,7 @@ function loadQuestion() {
   document.getElementById('quiz-panel').style.display = '';
   const item = currentQuiz[currentIndex];
   document.querySelector('#quiz-play .flashcard').classList.remove('ord-mode');
+  document.getElementById('quiz-play').classList.remove('ord-q');
   document.getElementById('btn-show-ans').textContent = '정답 확인';
   ordStopPlay();
   updateCardStar();
@@ -4461,6 +4469,7 @@ function ordLoad(item) {
   ordStopPlay();
   oq.sel = []; oq.res = null;
   document.querySelector('#quiz-play .flashcard').classList.add('ord-mode');
+  document.getElementById('quiz-play').classList.add('ord-q');
   const q = document.getElementById('play-q');
   q.className = 'q-text q-order';
   q.innerHTML = `
