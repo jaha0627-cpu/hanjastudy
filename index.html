@@ -1472,7 +1472,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-10';
+const APP_VERSION = '2026.12.12-11';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -6298,17 +6298,29 @@ function measureWriteTop() {
   });
 }
 window.addEventListener('resize', () => { if (document.getElementById('quiz-play').classList.contains('writing-layout')) measureWriteTop(); });
-// 쓰기 퀴즈: 화면 오른쪽 1/4에서 시작한 터치로는 페이지가 스크롤되지 않게 (손바닥을 대고 쓸 때 밀려 올라가는 것 방지)
+// 쓰기 퀴즈: 쓰는 칸의 왼쪽 끝보다 오른쪽이면서 쓰는 칸의 위쪽 끝보다 아래(= 쓰는 칸과 그 아래)에서 시작한 터치는 페이지를 스크롤하지 않음
+// (손바닥을 대고 쓸 때 밀려 올라가는 것 방지 / 채점 버튼 등 쓰는 칸 위쪽은 그대로 / 살짝 흔들린 탭은 막지 않음)
 (function palmGuard() {
-  let block = false;
-  const active = () => { const q = document.getElementById('quiz-play'); return q && q.classList.contains('writing-layout') && q.offsetParent !== null; };
+  let zone = false, sx = 0, sy = 0, moved = false;
   document.addEventListener('touchstart', e => {
-    const t = e.touches[0];
-    block = !!t && active() && t.clientX > window.innerWidth * 0.75;
+    zone = false; moved = false;
+    const t = e.touches[0], q = document.getElementById('quiz-play');
+    if (!t || !q || !q.classList.contains('writing-layout') || q.offsetParent === null) return;
+    const pad = document.getElementById('write-pad').getBoundingClientRect();
+    if (!pad.width) return;
+    zone = t.clientX >= pad.left && t.clientY >= pad.top;
+    sx = t.clientX; sy = t.clientY;
   }, { passive: true });
-  document.addEventListener('touchmove', e => { if (block && e.cancelable) e.preventDefault(); }, { passive: false });
-  document.addEventListener('touchend', e => { if (!e.touches.length) block = false; }, { passive: true });
-  document.addEventListener('touchcancel', () => { block = false; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!zone || !e.cancelable) return;
+    const t = e.touches[0];
+    if (!moved && t && Math.hypot(t.clientX - sx, t.clientY - sy) < 8) return;
+    moved = true;
+    e.preventDefault();
+  }, { passive: false });
+  const end = e => { if (!e.touches || !e.touches.length) zone = false; };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', end, { passive: true });
 })();
 
 function wpInit() {
