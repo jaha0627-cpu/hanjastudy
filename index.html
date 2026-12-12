@@ -413,10 +413,12 @@
   #quiz-play.writing-layout .flashcard .ans-text { display: none !important; }
   /* 아래쪽 도크(기본): 화면 높이만큼 칸을 잡고, 쓰는 칸을 오른쪽 아래에 붙임 — 오른손이 화면 아래에서 쓰고 바로 위에서 채점 */
   /* 아래 도크의 아래 끝: 화면 맨 아래가 아니라 화면 높이의 약 80% 지점 */
-  #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80vh - var(--wl-top, 220px)), calc(var(--sq) + 150px)); }
-  @supports (height: 100dvh) { #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80dvh - var(--wl-top, 220px)), calc(var(--sq) + 150px)); } }
+  #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80vh - var(--wl-top, 220px)), calc(var(--sq) + 250px)); }
+  @supports (height: 100dvh) { #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80dvh - var(--wl-top, 220px)), calc(var(--sq) + 250px)); } }
   /* 왼쪽: 문제 카드(화면 높이만큼) / 오른쪽 위: 예문·힌트, 오른쪽 아래: 채점 버튼 + 정답·쓰는 칸 / 진행 상황 카드 목록은 맨 아래 */
-  #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: var(--wl-h); grid-template-rows: auto 1fr; grid-template-areas: "card extras" "card dock"; }
+  /* 높이를 고정해서 정답 확인 때 예문·힌트 칸이 늘어나도 쓰기 칸이 움직이지 않게 (넘치는 예문·힌트는 그 칸 안에서 스크롤) */
+  #quiz-play.writing-layout.dock-bottom .quiz-layout { height: var(--wl-h); min-height: 0; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "card extras" "card dock"; }
+  #quiz-play.writing-layout.dock-bottom .quiz-controls-area { align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area { align-self: stretch; display: flex; flex-direction: column; }
   #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area .flashcard { flex: 1; }
   #quiz-play.writing-layout.dock-bottom .write-dock { align-self: end; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -440,13 +442,14 @@
   /* 세로 화면(기본 폭): 카드 위, 도크는 그 아래 전체 폭 */
   .app-container:not(.landscape) #quiz-play.writing-layout .quiz-layout { grid-template-columns: 1fr; grid-template-areas: "card" "dock" "extras"; }
   .app-container:not(.landscape) #quiz-play.writing-layout .write-dock { position: static; align-self: auto; margin: 0; padding: 0; box-shadow: none; background: none; }
-  .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; grid-template-rows: none; }
+  .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; height: auto; grid-template-rows: none; }
   .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .write-dock { height: auto; }
+  .app-container:not(.landscape) #quiz-play.writing-layout.dock-bottom .quiz-controls-area { overflow: visible; }
   .app-container:not(.landscape) #quiz-play.writing-layout .flashcard { min-height: 180px; }
   @media (max-width: 520px) {
     #quiz-play.writing-layout .quiz-layout { grid-template-columns: 1fr; grid-template-areas: "card" "dock" "extras"; }
     #quiz-play.writing-layout .write-dock { position: static; align-self: auto; margin: 0; padding: 0; box-shadow: none; background: none; }
-    #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; grid-template-rows: none; }
+    #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: 0; height: auto; grid-template-rows: none; }
     #quiz-play.writing-layout.dock-bottom .write-dock { height: auto; }
   }
   .wc-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
@@ -1468,7 +1471,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-7';
+const APP_VERSION = '2026.12.12-8';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -6282,7 +6285,8 @@ function measureWriteTop() {
   const lay = document.querySelector('#quiz-play .quiz-layout');
   if (!lay) return;
   requestAnimationFrame(() => {
-    const top = lay.getBoundingClientRect().top + window.scrollY;
+    // 들어오는 애니메이션(transform) 중에 재도 흔들리지 않게 offsetTop으로 합산
+    let top = 0, el = lay; while (el) { top += el.offsetTop; el = el.offsetParent; }
     document.getElementById('quiz-play').style.setProperty('--wl-top', Math.round(top) + 'px');
   });
 }
