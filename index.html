@@ -1002,6 +1002,10 @@
   .rv-ord .rv-sent { font-size: clamp(1.15rem, 1.9vw, 1.55rem); }
   .rv-ord .rv-tl { font-size: clamp(0.88rem, 1.25vw, 1.05rem); }
   .hl-cell.hl-ord .hc { font-size: clamp(1.2rem, 2vw, 1.7rem); }
+  .oq-sent.s-long, .app-container.landscape #quiz-play.ord-q .oq-sent.s-long { font-size: clamp(1.5rem, 2.5vw, 2.2rem); line-height: 1.5; }
+  .oq-sent.s-xlong, .app-container.landscape #quiz-play.ord-q .oq-sent.s-xlong { font-size: clamp(1.3rem, 2vw, 1.8rem); line-height: 1.55; }
+  .ord-study .os-sent.s-long { font-size: clamp(1.6rem, 2.9vw, 2.5rem); }
+  .ord-study .os-sent.s-xlong { font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.5; }
   .ord-hj { grid-template-columns: repeat(auto-fill, minmax(clamp(80px, 7vw, 96px), 1fr)); }
   .ord-hj b { font-size: clamp(1.6rem, 2.5vw, 2.1rem); }
   .ord-hj i { font-size: clamp(0.7rem, 1vw, 0.85rem); }
@@ -1472,7 +1476,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-11';
+const APP_VERSION = '2026.12.13-1';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -2727,12 +2731,37 @@ function copyPrompt() {
   }
 }
 
+// 긴 문장(교재 번호 단위)은 글씨를 한 단계씩 줄임
+function sentLenCls(t) { const n = (str(t).match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length; return n > 48 ? ' s-xlong' : n > 26 ? ' s-long' : ''; }
+/* 해석 문장을 붙여넣을 때:
+   - 같은 범위에 똑같은 해석 문장이 있으면 새로 만들지 않고 해석·각주만 고침
+   - 이 문장 안에 통째로 들어가는 기존 해석 문장(같은 범위, 순서 번호 없는 것)은 이 문장으로 합치고,
+     그 범위 한자의 예문도 이 문장으로 바꿔서 문장-한자 연결이 이어지게 함 (교재 번호 단위로 다시 넣을 때) */
+function absorbInterp(nw) {
+  const K = sentKey(nw.hanja), src = nw.source;
+  const isI = o => isOrd(o) && !hasOrder(o) && o.source === src;
+  const same = wordList.find(o => isI(o) && sentKey(o.hanja) === K);
+  if (same) { same.hanja = nw.hanja; same.mean = nw.mean; same.hint = nw.hint; same.hidden = false; return { updated: true }; }
+  const parts = wordList.filter(o => isI(o) && sentKey(o.hanja).length >= 2 && K.includes(sentKey(o.hanja)));
+  const keys = new Set(parts.map(o => sentKey(o.hanja)));
+  const num = parts.length ? Math.min(...parts.map(o => o.num)) : null;
+  const wrong = parts.some(o => o.wrongHanja);
+  if (parts.length) { const rm = new Set(parts); wordList = wordList.filter(o => !rm.has(o)); }
+  let exN = 0;
+  wordList.forEach(w => {
+    if (isOrd(w) || w.source !== src || !str(w.ex).trim()) return;
+    const k = sentKey(w.ex);
+    if (k && k !== K && (keys.has(k) || (k.length >= 4 && K.includes(k)))) { w.ex = nw.hanja; if (w.origin === 'friend') w.userEdited = true; exN++; }
+  });
+  return { removed: parts.length, exN, num, wrong };
+}
+
 function saveNewWords() {
   const text = document.getElementById('input-text').value.trim();
   if(!text) return notify('입력된 내용이 없어요');
   
   const lines = text.split('\n');
-  let addCount = 0, ordCount = 0;
+  let addCount = 0, ordCount = 0, updCount = 0, absorbed = 0, exFixed = 0;
   const ordErr = [];
   const before = wordList.length;
   
@@ -2750,6 +2779,13 @@ function saveNewWords() {
     if (parts[0] === '순서' || parts[0] === '해석') {
       const r = parts[0] === '해석' ? parseInterpLine(parts) : parseOrderLine(parts);
       if (r.err) { ordErr.push(`${lineNo}번째 줄: ${r.err}`); return; }
+      if (parts[0] === '해석') {
+        const a = absorbInterp(r.w);
+        if (a.updated) { updCount++; return; }
+        absorbed += a.removed; exFixed += a.exN;
+        if (a.num != null) r.w.num = a.num;
+        if (a.wrong) r.w.wrongHanja = true;
+      }
       wordList.push({
         id: newId(), num: 9999, ...r.w,
         wrongMean: false, wrongHanja: false, hidden: false,
@@ -2773,11 +2809,14 @@ function saveNewWords() {
     }
   });
   
+  if (absorbed || exFixed || updCount) { ordSentIdx = null; invalidateGroups(); }
   syncDuplicateStats();
   const myN = moyangAuto(wordList.slice(before));
   saveToStorage();
   document.getElementById('input-text').value = '';
-  notify((addCount || ordCount ? [addCount ? `한자 ${addCount}개` : '', ordCount ? `문장 ${ordCount}개` : ''].filter(Boolean).join(' · ') + '를 추가했어요' : '추가할 줄이 없어요')
+  notify((addCount || ordCount ? [addCount ? `한자 ${addCount}개` : '', ordCount ? `문장 ${ordCount}개` : ''].filter(Boolean).join(' · ') + '를 추가했어요' : (updCount ? '' : '추가할 줄이 없어요'))
+         + (updCount ? `${addCount || ordCount ? ' · ' : ''}문장 ${updCount}개의 해석을 고쳤어요` : '')
+         + (absorbed ? ` · 쪼개져 있던 문장 ${absorbed}개를 합침` : '') + (exFixed ? ` · 한자 예문 ${exFixed}개를 새 문장으로` : '')
          + (myN ? ` · 모양자 힌트 ${myN}자` : '')
          + (ordErr.length ? ` · ${ordErr.length}줄은 건너뜀 (${ordErr[0]})` : ''), { duration: ordErr.length ? 6000 : 2600 });
   renderSources();
@@ -4644,7 +4683,7 @@ function ordLoad(item) {
   const q = document.getElementById('play-q');
   q.className = 'q-text q-order';
   q.innerHTML = `
-    <div class="oq-sent">${esc(item.hanja)}</div>
+    <div class="oq-sent${sentLenCls(item.hanja)}">${esc(item.hanja)}</div>
     <div class="ord-tiles" id="oq-tiles"></div>
     <div class="oq-tools" id="oq-tools"><button type="button" class="ord-redo" onclick="ordRedo()">${ORD_ICON.redo}다시 고르기</button></div>
     <textarea class="ord-tr" id="oq-tr" rows="1" placeholder="해석 (선택)" oninput="autoGrow(this)"></textarea>
@@ -4818,7 +4857,7 @@ function interpLoad(item) {
   const qText = document.getElementById('play-q');
   const aText = document.getElementById('play-a');
   qText.className = 'q-text q-order';
-  qText.innerHTML = `<div class="oq-sent iq-sent">${esc(item.hanja)}</div>
+  qText.innerHTML = `<div class="oq-sent iq-sent${sentLenCls(item.hanja)}">${esc(item.hanja)}</div>
     <textarea id="iq-mine" class="iq-mine" rows="2" placeholder="내 해석 (적지 않고 머릿속으로만 해도 돼요)" oninput="autoGrow(this)"></textarea>`;
   aText.style.display = 'none'; aText.innerHTML = '';
   const ans = document.getElementById('btn-show-ans');
@@ -4874,7 +4913,7 @@ function imcLoad(item) {
   imc.ans = imc.opts.findIndex(o => o.id === item.id);
   const q = document.getElementById('play-q');
   q.className = 'q-text q-order';
-  q.innerHTML = `<div class="oq-sent">${esc(item.hanja)}</div>
+  q.innerHTML = `<div class="oq-sent${sentLenCls(item.hanja)}">${esc(item.hanja)}</div>
     <div class="imc-opts">${imc.opts.map((o, i) => `<button type="button" class="imc-opt" onclick="event.stopPropagation(); imcPick(${i})"><span class="imc-n">${i + 1}</span><span class="imc-t">${esc(o.text)}</span></button>`).join('')}</div>`;
   const a = document.getElementById('play-a'); a.style.display = 'none'; a.innerHTML = '';
   ['btn-show-ans', 'grade-btns', 'btn-show-hint', 'quiz-ex-text', 'quiz-hint-text', 'quiz-hint-edit-area'].forEach(id => document.getElementById(id).style.display = 'none');
@@ -5016,7 +5055,7 @@ function ordStudyHTML(list) {
     const correct = info.seq.map(j => info.toks[j]);
     return `
       <div class="ord-study">
-        <div class="os-head"><span class="os-no">${i + 1}</span><div class="os-sent">${esc(item.hanja)}</div>${starBtn(item.id, 'row-star')}</div>
+        <div class="os-head"><span class="os-no">${i + 1}</span><div class="os-sent${sentLenCls(item.hanja)}">${esc(item.hanja)}</div>${starBtn(item.id, 'row-star')}</div>
         <div class="study-mean os-ans state-1" onclick="handleStudyClick(event, this)">
           <div class="ord-ans">${correct.map((t, k) => `<span><i>${k + 1}</i>${esc(t)}</span>`).join('')}</div>
           ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
@@ -5030,7 +5069,7 @@ function ordStudyHTML(list) {
 function interpStudyHTML(list) {
   return list.map((item, i) => `
       <div class="ord-study">
-        <div class="os-head"><span class="os-no">${i + 1}</span><div class="os-sent">${esc(item.hanja)}</div>${starBtn(item.id, 'row-star')}</div>
+        <div class="os-head"><span class="os-no">${i + 1}</span><div class="os-sent${sentLenCls(item.hanja)}">${esc(item.hanja)}</div>${starBtn(item.id, 'row-star')}</div>
         <div class="study-mean os-ans state-1" onclick="handleStudyClick(event, this)">
           ${ordLines(item.mean).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('')}
           ${item.hint ? `<div class="os-notes">${esc(item.hint).replace(/\n/g, '<br>')}</div>` : ''}
