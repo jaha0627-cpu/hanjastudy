@@ -411,6 +411,7 @@
   #quiz-play.writing-layout .flashcard { margin-bottom: 0; min-height: calc(var(--sq) + 76px); }
   #quiz-play.writing-layout .flashcard .q-text.is-mean { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
   #quiz-play.writing-layout .flashcard .ans-text { display: none !important; }
+  #quiz-play.writing-layout .flashcard #quiz-ex-text { width: min(100%, 560px); margin: clamp(14px, 2.4vh, 26px) auto 0; background: var(--bg); border: none; box-shadow: none; }
   /* 아래쪽 도크(기본): 화면 높이만큼 칸을 잡고, 쓰는 칸을 오른쪽 아래에 붙임 — 오른손이 화면 아래에서 쓰고 바로 위에서 채점 */
   /* 아래 도크의 아래 끝: 화면 맨 아래가 아니라 화면 높이의 약 80% 지점 */
   #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80vh - var(--wl-top, 220px)), calc(var(--sq) + 250px)); }
@@ -1471,7 +1472,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-8';
+const APP_VERSION = '2026.12.12-10';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -6248,6 +6249,12 @@ function placeWriteDock(on) {
     const card = document.querySelector('#quiz-play .flashcard');
     card.appendChild(cmp); card.appendChild(pad);
   }
+  // 쓰기 화면: 예문은 왼쪽 문제 카드의 훈음 아래로, 오른쪽 위에는 힌트만
+  const ex = document.getElementById('quiz-ex-text');
+  const exHome = document.querySelector('.quiz-extra-wrapper');
+  const qa = document.getElementById('play-a');
+  if (on && ex.parentElement !== qa.parentElement) qa.after(ex);
+  else if (!on && ex.parentElement !== exHome) document.getElementById('btn-show-hint').after(ex);
   play.classList.toggle('writing-layout', on);
   play.classList.toggle('dock-bottom', on && writeDockPos() === 'bottom');
   updateFlipLabel();
@@ -6291,6 +6298,18 @@ function measureWriteTop() {
   });
 }
 window.addEventListener('resize', () => { if (document.getElementById('quiz-play').classList.contains('writing-layout')) measureWriteTop(); });
+// 쓰기 퀴즈: 화면 오른쪽 1/4에서 시작한 터치로는 페이지가 스크롤되지 않게 (손바닥을 대고 쓸 때 밀려 올라가는 것 방지)
+(function palmGuard() {
+  let block = false;
+  const active = () => { const q = document.getElementById('quiz-play'); return q && q.classList.contains('writing-layout') && q.offsetParent !== null; };
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    block = !!t && active() && t.clientX > window.innerWidth * 0.75;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => { if (block && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', e => { if (!e.touches.length) block = false; }, { passive: true });
+  document.addEventListener('touchcancel', () => { block = false; }, { passive: true });
+})();
 
 function wpInit() {
   if (wp.ready) return;
