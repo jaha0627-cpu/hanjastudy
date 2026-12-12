@@ -939,6 +939,14 @@
   .os-sent { flex: 1; font-size: 1.2rem; font-weight: 800; line-height: 1.55; color: var(--text); word-break: keep-all; }
   .ord-study .study-mean { margin-top: 10px; background: var(--bg); min-height: 44px; }
   .os-notes { font-size: 0.85rem; color: #B7791F; font-weight: 700; line-height: 1.55; }
+  /* 학습 목록(순서·해석): 원문 한자를 크게, 해석·한자 칩도 한 단계 키움 */
+  .ord-study .os-sent { font-size: clamp(1.7rem, 3.1vw, 2.7rem); font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; }
+  .ord-study .os-no { margin-top: clamp(6px, 1vw, 12px); }
+  .ord-study .ord-tl { font-size: 1.08rem; line-height: 1.6; }
+  .ord-study .os-notes { font-size: 0.95rem; }
+  .ord-study .os-hj b { font-size: 1.55rem; }
+  .ord-study .os-hj i { font-size: 0.85rem; }
+  .ord-study .os-hj span { padding: 5px 11px; }
   body.dark-mode .os-notes { color: #FBBF24; }
   .src-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: var(--secondary); color: var(--primary); font-size: 0.7rem; font-weight: 800; vertical-align: 2px; }
   .manage-row .mr-fields input.mr-sent { font-size: 1.05rem; font-weight: 700; }
@@ -1414,7 +1422,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-1';
+const APP_VERSION = '2026.12.12-3';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -3355,6 +3363,8 @@ function startStudy() {
   const { groupKeys, groups, labels, linked } = groupBySentence(list, !sequential, true);
   const NOEX = 'm:';
   if (!sequential && groups[NOEX]) { groupKeys.splice(groupKeys.indexOf(NOEX), 1); groupKeys.push(NOEX); }
+  // 묶음 순서는 랜덤·필요한 순 그대로 두되, 한 문장 안의 한자는 문장에 나오는 순서(번호순)로
+  if (!sequential) { const cmp = bySrcNum(); groupKeys.forEach(k => { if (k !== NOEX) groups[k].sort(cmp); }); }
   // 번호: 한 범위를 번호순으로 볼 때만 원래 번호, 그 밖에는 화면 순서대로 1, 2, 3…
   const useNum = sequential && sources.length === 1;
   let no = 0;
