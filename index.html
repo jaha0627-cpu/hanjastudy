@@ -1414,7 +1414,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.11-14';
+const APP_VERSION = '2026.12.12-1';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -5541,7 +5541,7 @@ function resumeQuiz() {
   });
   if (!list.length) { discardQuizSession(true); return notify('이어 풀 수 있는 한자가 없어요'); }
 
-  qType = (sess.t === 'mean' || sess.t === 'order') ? sess.t : 'hanja';
+  qType = ['mean', 'order', 'interp'].includes(sess.t) ? sess.t : 'hanja';
   quizCtx = sess.ctx || { range: sess.label || '', target: '', order: '', type: TYPE_NAME[qType] };
   document.querySelectorAll('input[name="qType"]').forEach(r => r.checked = r.value === qType);
   currentQuiz = list;
