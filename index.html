@@ -412,17 +412,19 @@
   #quiz-play.writing-layout .flashcard .q-text.is-mean { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
   #quiz-play.writing-layout .flashcard .ans-text { display: none !important; }
   /* 아래쪽 도크(기본): 화면 높이만큼 칸을 잡고, 쓰는 칸을 오른쪽 아래에 붙임 — 오른손이 화면 아래에서 쓰고 바로 위에서 채점 */
-  #quiz-play.writing-layout.dock-bottom { --wl-h: calc(100vh - var(--wl-top, 220px) - 16px); }
-  @supports (height: 100dvh) { #quiz-play.writing-layout.dock-bottom { --wl-h: calc(100dvh - var(--wl-top, 220px) - 16px); } }
+  /* 아래 도크의 아래 끝: 화면 맨 아래가 아니라 화면 높이의 약 80% 지점 */
+  #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80vh - var(--wl-top, 220px)), calc(var(--sq) + 150px)); }
+  @supports (height: 100dvh) { #quiz-play.writing-layout.dock-bottom { --wl-h: max(calc(80dvh - var(--wl-top, 220px)), calc(var(--sq) + 150px)); } }
   /* 왼쪽: 문제 카드(화면 높이만큼) / 오른쪽 위: 예문·힌트, 오른쪽 아래: 채점 버튼 + 정답·쓰는 칸 / 진행 상황 카드 목록은 맨 아래 */
   #quiz-play.writing-layout.dock-bottom .quiz-layout { min-height: var(--wl-h); grid-template-rows: auto 1fr; grid-template-areas: "card extras" "card dock"; }
   #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area { align-self: stretch; display: flex; flex-direction: column; }
   #quiz-play.writing-layout.dock-bottom .quiz-flashcard-area .flashcard { flex: 1; }
   #quiz-play.writing-layout.dock-bottom .write-dock { align-self: end; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   body.dark-mode #quiz-play.writing-layout.dock-bottom .write-dock { box-shadow: 0 -2px 24px rgba(0,0,0,0.35); }
-  .write-tools #wp-flip { display: none; }
-  #quiz-play.writing-layout .write-tools #wp-flip { display: flex; }
-  .app-container:not(.landscape) #quiz-play.writing-layout .write-tools #wp-flip { display: none; }
+  /* 위·아래 바꾸기는 쓰는 칸에서 떨어진 위쪽 이동 줄에 (쓰다가 잘못 누르지 않게) */
+  #wp-flip { display: none; align-items: center; gap: 5px; }
+  .app-container.landscape #quiz-play.writing-layout #wp-flip { display: inline-flex; }
+  @media (max-width: 520px) { .app-container.landscape #quiz-play.writing-layout #wp-flip { display: none; } }
   .write-dock .quiz-action-slot { margin: 0; height: 64px; }
   .write-dock .grade-btns { gap: 8px; }
   .write-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1273,6 +1275,7 @@
         <button class="btn-outline btn-small quiz-jump" data-n="1" onclick="jumpQuestion(1)" aria-label="다음 문제로 건너뛰기">다음 →</button>
         <button class="btn-outline btn-small quiz-jump" data-n="10" onclick="jumpQuestion(10)" aria-label="10문제 건너뛰기">10문제 ⇥</button>
         <button class="btn-outline btn-small write-toggle" id="btn-write" onclick="toggleWriteMode()" aria-pressed="false" title="손글씨로 쓰기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>쓰기</span></button>
+        <button class="btn-outline btn-small" id="wp-flip" onclick="flipWriteDock()" aria-label="쓰기 칸 위·아래 바꾸기" title="쓰기 칸을 화면 위/아래로"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4"/><path d="M16 20V4M12 16l4 4 4-4"/></svg><span id="wp-flip-label">쓰기 칸 위로</span></button>
       </div>
       <span class="quiz-last" id="quiz-last"></span>
     </div>
@@ -1299,7 +1302,6 @@
             <div class="write-placeholder" id="write-placeholder">여기에 써 보세요</div>
             <div class="write-tools">
               <button type="button" id="wp-undo" onclick="wpUndo()" aria-label="한 획 지우기" title="한 획 지우기 (두 손가락 탭 · Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-              <button type="button" id="wp-flip" onclick="flipWriteDock()" aria-label="쓰기 칸 위·아래 바꾸기" title="쓰기 칸을 화면 위/아래로"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4"/><path d="M16 20V4M12 16l4 4 4-4"/></svg></button>
               <button type="button" id="wp-clear" onclick="wpClear()" aria-label="모두 지우기" title="모두 지우기 (X)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
             </div>
           </div>
@@ -1466,7 +1468,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-5';
+const APP_VERSION = '2026.12.12-7';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -4272,7 +4274,7 @@ function shareHint(w) {
 }
 // 처음 한 번(그리고 데이터가 들어올 때): 범위마다 달랐던 힌트를 줄바꿈으로 합쳐 같은 내용으로
 function syncDuplicateHints() {
-  let changed = stripMoyangPrefix();
+  let changed = stripMoyangPrefix() + stripGlossAll();
   wordList.forEach(w => { if (isOrd(w) && w.hidden) { w.hidden = false; changed++; } });   // 문장 숨기기는 없앴으므로 숨겨 둔 문장은 다시 보이게
   groupMap().forEach(ws => {
     if (ws.length < 2) return;
@@ -4282,6 +4284,50 @@ function syncDuplicateHints() {
     ws.forEach(x => { if ((x.hint || '') !== merged) { x.hint = merged; changed++; } });
   });
   return changed;
+}
+/* 해석 문장(순서 번호 없는 문장)의 한자 병기 지우기: 衆生중생 → 중생, 《대관본초(大觀本草)》 → 《대관본초》, 子貢(자공) → 자공, 오장五藏 → 오장
+   한자 뒤(앞)의 한글이 그 한자의 음과 맞을 때만 지움 (음은 앱에 있는 훈음에서, 두음법칙 ㄹ·ㄴ·ㅇ은 같게 봄) */
+const GL_C = '\\u3400-\\u9fff\\uf900-\\ufaff';
+let glossReadMap = null;
+const dueum = ch => { const k = ch.charCodeAt(0) - 0xAC00; if (k < 0 || k > 11171) return ch; const ini = Math.floor(k / 588); return String.fromCharCode(0xAC00 + ([2, 5, 11].includes(ini) ? 11 : ini) * 588 + k % 588); };
+function glossReadings() {
+  if (glossReadMap) return glossReadMap;
+  const m = new Map();
+  wordList.forEach(w => {
+    if (isOrd(w) || !w.hanja) return;
+    const c = w.hanja.normalize('NFKC');
+    if ([...c].length !== 1) return;
+    str(w.mean).split('/').forEach(p => { const t = p.trim(), last = t[t.length - 1]; if (last && /[가-힣]/.test(last)) { if (!m.has(c)) m.set(c, new Set()); m.get(c).add(dueum(last)); } });
+  });
+  return glossReadMap = m;
+}
+function glossMatch(han, hang) {
+  const R = glossReadings(); let known = 0, ok = 0;
+  [...han].forEach((c, i) => { const r = R.get(c.normalize('NFKC')); if (!r || !hang[i]) return; known++; if (r.has(dueum(hang[i]))) ok++; });
+  return known ? ok * 2 >= known : null;
+}
+function stripGloss(t) {
+  let s = String(t || '');
+  const C = GL_C;
+  s = s.replace(new RegExp(`([가-힣])\\s*[(（]\\s*[${C}][${C}\\s·,]*[)）]`, 'g'), '$1');              // 한글(漢字)
+  s = s.replace(new RegExp(`[${C}]+\\s*[(（]([가-힣\\s]+)[)）]`, 'g'), '$1');                          // 漢字(한글)
+  s = s.replace(new RegExp(`([${C}]+)( ?)([가-힣]+)`, 'g'), (m, c, sp, h) => {                         // 漢字한글 / 漢字 한글
+    const n = [...c].length; if (h.length < n) return m;
+    return glossMatch(c, h) === true ? h : m;
+  });
+  s = s.replace(new RegExp(`([가-힣]+)([${C}]+)`, 'g'), (m, h, c) => {                                 // 한글漢字
+    const n = [...c].length; if (h.length < n) return m;
+    return glossMatch(c, h.slice(-n)) === true ? h : m;
+  });
+  s = s.replace('이醫學것', '이것(의학)');   // 써머리 줄바꿈이 섞여 들어간 한 곳
+  return s.replace(/[ \t]{2,}/g, ' ');
+}
+// 해석 문장만 (순서 문장의 (折枝) 같은 풀이는 그대로 둠)
+function stripGlossAll() {
+  glossReadMap = null;
+  let n = 0;
+  wordList.forEach(w => { if (!isOrd(w) || !w.mean || hasOrder(w)) return; const t = stripGloss(w.mean); if (t !== w.mean) { w.mean = t; n++; } });
+  return n;
 }
 const invalidateGroups = () => { groupCache.len = -1; groupCache.ref = null; };
 
@@ -4780,7 +4826,7 @@ function interpLoad(item) {
   document.getElementById('quiz-hint-edit-area').style.display = 'none';
 }
 /* ---------- 해석 객관식 (4지선다) ----------
-   보기는 랜덤이 아니라 헷갈릴 만한 문장의 해석으로: 같은 범위·가까운 문장·겹치는 낱말·비슷한 길이·겹치는 한자에 점수
+   보기는 같은 범위 전체의 다른 문장 해석에서: 겹치는 낱말·비슷한 길이·겹치는 한자에 점수를 주되 고르게 섞이도록
    기록: 틀리면 '해석 틀림'에 올려서 나중에 주관식으로 다시 / 맞혀도 해석 숙련도는 올리지 않음 (주관식에서만) */
 let iMC = false;
 const imc = { res: null, opts: [], ans: -1, timer: null, ok: false };
@@ -4789,10 +4835,11 @@ const imcNorm = t => String(t).replace(/[\s.,·!?'"“”‘’()《》『』「
 function imcBigrams(t) { const x = imcNorm(t), g = new Set(); for (let i = 0; i < x.length - 1; i++) g.add(x.slice(i, i + 2)); return g; }
 function imcOptions(item) {
   const ans = imcText(item), A = imcBigrams(ans), L = imcNorm(ans).length || 1;
-  const pool = wordList.filter(w => w !== item && w.id !== item.id && !w.hidden && hasInterp(w));
-  // 같은 범위 안에서 문장 순번 (번호가 한자와 섞여 있어도 문장끼리의 거리로)
-  const sib = pool.concat([item]).filter(w => w.source === item.source).sort((a, b) => a.num - b.num);
-  const pos = new Map(sib.map((w, i) => [w.id, i])), me = pos.get(item.id);
+  // 보기는 같은 범위 전체에서 (범위에 문장이 4개보다 적으면 다른 범위에서 채움)
+  const others = wordList.filter(w => w !== item && w.id !== item.id && !w.hidden && hasInterp(w));
+  const inRange = others.filter(w => w.source === item.source);
+  const uniq = new Set(inRange.map(w => imcNorm(imcText(w))).filter(k => k && k !== imcNorm(ans)));
+  const pool = uniq.size >= 3 ? inRange : others;
   const hset = new Set([...item.hanja].filter(c => /[㐀-鿿豈-﫿]/.test(c)));
   const used = new Set([imcNorm(ans)]);
   const cands = [];
@@ -4803,9 +4850,8 @@ function imcOptions(item) {
     const jac = inter / Math.max(1, A.size + B.size - inter);
     const lenSim = 1 - Math.min(1, Math.abs(k.length - L) / Math.max(L, k.length));
     const same = w.source === item.source;
-    const dist = same && pos.has(w.id) ? Math.abs(pos.get(w.id) - me) : 99;
     const hj = [...new Set(w.hanja)].filter(c => hset.has(c)).length / Math.max(1, hset.size);
-    const score = jac * 4 + lenSim * 1.6 + (same ? 1.3 : 0) + (dist <= 2 ? 1.1 : dist <= 5 ? 0.5 : 0) + hj * 1.6 + Math.random() * 1.1;
+    const score = jac * 3 + lenSim * 1.2 + (same ? 3 : 0) + hj * 1.2 + Math.random() * 2.2;
     cands.push({ w, t, k, score });
   });
   cands.sort((a, b) => b.score - a.score);
@@ -4849,8 +4895,6 @@ function imcPick(i) {
   nb.textContent = currentIndex >= currentQuiz.length - 1 ? '결과 보기' : '다음 문제'; nb.style.display = 'block';
   replayAnim(nb, 'pop-in');
   if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
-  // 맞히면 잠깐 보여 주고 자동으로 다음 (카드를 만지면 멈춤) / 틀리면 직접 넘길 때까지 그대로
-  if (ok) imc.timer = setTimeout(imcNext, 1100);
 }
 function imcRevealExtra(item) {
   const a = document.getElementById('play-a');
@@ -4995,7 +5039,7 @@ function parseInterpLine(parts) {
   const [, src, sent, trans, notes] = parts;
   if (!src || !sent || !trans) return { err: '칸이 부족해요 (해석|범위|원문|해석|각주)' };
   const br = s => String(s || '').split(/\s*\/\/\s*/).map(x => x.trim()).filter(Boolean).join('\n');
-  return { w: { hanja: sent.trim(), mean: br(trans), source: src.trim(), ex: '', hint: br(notes) } };
+  return { w: { hanja: sent.trim(), mean: stripGloss(br(trans)), source: src.trim(), ex: '', hint: br(notes) } };
 }
 // 단어 추가: 순서|범위|원문|조각번호|해석|각주  (해석·각주 안의 줄바꿈은 //)
 function parseOrderLine(parts) {
@@ -6203,6 +6247,7 @@ function placeWriteDock(on) {
   }
   play.classList.toggle('writing-layout', on);
   play.classList.toggle('dock-bottom', on && writeDockPos() === 'bottom');
+  updateFlipLabel();
   placeQuizPanel();
   if (on) measureWriteTop();
 }
@@ -6219,11 +6264,13 @@ function placeQuizPanel() {
 }
 // 쓰기 칸 위치: 아래(기본) / 위
 const writeDockPos = () => localStorage.getItem('hanja_write_dock') === 'top' ? 'top' : 'bottom';
+function updateFlipLabel() { const l = document.getElementById('wp-flip-label'); if (l) l.textContent = writeDockPos() === 'bottom' ? '쓰기 칸 위로' : '쓰기 칸 아래로'; }
 function flipWriteDock() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 스페이스(정답 확인)가 이 버튼을 다시 누르지 않게
   localStorage.setItem('hanja_write_dock', writeDockPos() === 'bottom' ? 'top' : 'bottom');
   const play = document.getElementById('quiz-play');
   play.classList.toggle('dock-bottom', writeDockPos() === 'bottom');
+  updateFlipLabel();
   placeQuizPanel();
   measureWriteTop();
   replayAnim(document.getElementById('write-dock'), 'pop-in');
@@ -6381,7 +6428,6 @@ function wpReveal(item) {
 }
 
 /* ---------- 퀴즈 카드: 탭하면 정답 보기 ---------- */
-document.addEventListener('pointerdown', e => { if (iMC && imc.timer && e.target.closest && e.target.closest('#quiz-play .flashcard') && !e.target.closest('.imc-opt')) imcHold(); }, true);
 (function setupCardTap() {
   const card = document.querySelector('#quiz-play .flashcard');
   card.addEventListener('click', e => {
