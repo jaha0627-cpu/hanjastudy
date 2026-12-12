@@ -939,14 +939,6 @@
   .os-sent { flex: 1; font-size: 1.2rem; font-weight: 800; line-height: 1.55; color: var(--text); word-break: keep-all; }
   .ord-study .study-mean { margin-top: 10px; background: var(--bg); min-height: 44px; }
   .os-notes { font-size: 0.85rem; color: #B7791F; font-weight: 700; line-height: 1.55; }
-  /* 학습 목록(순서·해석): 원문 한자를 크게, 해석·한자 칩도 한 단계 키움 */
-  .ord-study .os-sent { font-size: clamp(1.7rem, 3.1vw, 2.7rem); font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; }
-  .ord-study .os-no { margin-top: clamp(6px, 1vw, 12px); }
-  .ord-study .ord-tl { font-size: 1.08rem; line-height: 1.6; }
-  .ord-study .os-notes { font-size: 0.95rem; }
-  .ord-study .os-hj b { font-size: 1.55rem; }
-  .ord-study .os-hj i { font-size: 0.85rem; }
-  .ord-study .os-hj span { padding: 5px 11px; }
   body.dark-mode .os-notes { color: #FBBF24; }
   .src-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: var(--secondary); color: var(--primary); font-size: 0.7rem; font-weight: 800; vertical-align: 2px; }
   .manage-row .mr-fields input.mr-sent { font-size: 1.05rem; font-weight: 700; }
@@ -962,6 +954,51 @@
   @keyframes ordLit { 0% { transform: scale(0.88); } 60% { transform: scale(1.07); } 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .ord-badge, .ord-tile.lit, .ord-tiles.just .ord-tile, .ord-fb { animation: none; } }
 
+
+  /* 해석 객관식 보기 */
+  .imc-opts { display: grid; gap: 10px; margin-top: 22px; text-align: left; }
+  .imc-opt { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--border); cursor: pointer; font-size: clamp(1rem, 1.6vw, 1.3rem); font-weight: 600; line-height: 1.55; color: var(--text); word-break: keep-all; transition: transform .12s, border-color .15s, background .15s, opacity .2s; -webkit-tap-highlight-color: transparent; }
+  .imc-opt:hover:not(:disabled) { border-color: var(--primary); }
+  .imc-opt:active:not(:disabled) { transform: scale(0.985); }
+  .imc-n { flex: none; width: 1.6em; height: 1.6em; border-radius: 8px; background: var(--bg); color: var(--text-muted); font-size: 0.8em; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 0.1em; }
+  .imc-opt.ok { border-color: var(--success); background: rgba(4,176,123,0.09); }
+  .imc-opt.ok .imc-n { background: var(--success); color: #fff; }
+  .imc-opt.no { border-color: #f04452; background: rgba(240,68,82,0.08); }
+  .imc-opt.no .imc-n { background: #f04452; color: #fff; }
+  .imc-opt.dim { opacity: 0.45; }
+  .imc-opt:disabled { cursor: default; opacity: 1; color: var(--text); -webkit-text-fill-color: var(--text); }
+  .imc-opt.dim:disabled { opacity: 0.4; }
+  .imc-opt.ok .imc-t { font-weight: 800; }
+
+  /* ===== 문장 글씨 크기 (패드에서 읽기 좋게, 화면 폭에 맞춰) ===== */
+  /* 학습 목록 — 순서·해석 */
+  .ord-study { padding: 18px 6px; }
+  .ord-study .os-sent { font-size: clamp(1.9rem, 3.9vw, 3.4rem); font-weight: 700; line-height: 1.4; letter-spacing: 0.02em; }
+  .ord-study .os-no { margin-top: clamp(6px, 1.2vw, 16px); }
+  .ord-study .ord-tl { font-size: clamp(1.05rem, 1.75vw, 1.45rem); line-height: 1.6; }
+  .ord-study .ord-tl b { font-size: 0.75em; }
+  .ord-study .os-notes { font-size: clamp(0.95rem, 1.4vw, 1.2rem); }
+  .ord-study .study-mean { padding: 14px 16px; }
+  .ord-study .os-hj b { font-size: clamp(1.5rem, 2.3vw, 2rem); }
+  .ord-study .os-hj i { font-size: clamp(0.82rem, 1.15vw, 1rem); }
+  .ord-study .os-hj span { padding: 5px 12px; }
+  /* 학습 목록 — 한자 학습의 문장 머리 */
+  .sentence-header { font-size: clamp(1.45rem, 2.7vw, 2.3rem); line-height: 1.5; }
+  .sentence-header .sh-tl { font-size: clamp(0.95rem, 1.5vw, 1.25rem); padding: 10px 12px; }
+  /* 퀴즈 — 순서·해석 문장, 해석 정답, 한자 퀴즈의 예문 */
+  .oq-sent { font-size: clamp(1.8rem, 3.3vw, 2.7rem); }
+  .app-container.landscape #quiz-play.ord-q .oq-sent { font-size: clamp(2.1rem, 3.3vw, 3rem); }
+  .ord-fb .ord-tl, .iq-ans .ord-tl { font-size: clamp(1.02rem, 1.6vw, 1.35rem); }
+  .ord-fb .os-notes, .iq-ans .os-notes { font-size: clamp(0.92rem, 1.3vw, 1.12rem); }
+  .quiz-extra-display.ex { font-size: clamp(1.35rem, 2.2vw, 1.85rem); }
+  #quiz-ex-text .ex-tl { font-size: clamp(0.9rem, 1.3vw, 1.1rem); }
+  /* 기록·한자목록의 문장 */
+  .rv-ord .rv-sent { font-size: clamp(1.15rem, 1.9vw, 1.55rem); }
+  .rv-ord .rv-tl { font-size: clamp(0.88rem, 1.25vw, 1.05rem); }
+  .hl-cell.hl-ord .hc { font-size: clamp(1.2rem, 2vw, 1.7rem); }
+  .ord-hj { grid-template-columns: repeat(auto-fill, minmax(clamp(80px, 7vw, 96px), 1fr)); }
+  .ord-hj b { font-size: clamp(1.6rem, 2.5vw, 2.1rem); }
+  .ord-hj i { font-size: clamp(0.7rem, 1vw, 0.85rem); }
 </style>
 </head>
 <body>
@@ -1025,6 +1062,13 @@
               <label><input type="radio" name="qTarget" value="rec" onchange="saveQuizOpts()"> <span>추천</span></label>
               <label><input type="radio" name="qTarget" value="wrong" onchange="saveQuizOpts()"> <span>틀림</span></label>
               <label><input type="radio" name="qTarget" value="star" onchange="saveQuizOpts()"> <span>별표</span></label>
+            </div>
+          </div>
+          <div class="opt-row" id="opt-imode-row" style="display:none">
+            <div class="opt-label">방식</div>
+            <div class="radio-group seg">
+              <label><input type="radio" name="qIMode" value="sub" checked onchange="saveQuizOpts()"> <span>주관식</span></label>
+              <label><input type="radio" name="qIMode" value="mc" onchange="saveQuizOpts()"> <span>객관식 4지</span></label>
             </div>
           </div>
           <div class="opt-row" id="opt-cite-row" style="display:none">
@@ -1422,7 +1466,7 @@ const ORD_ICON = {
 const TARGET_CHUNK_SIZE = 25;
 
 /* ▼ 앱 버전: 새 파일을 올릴 때마다 바뀜. 열려 있는 앱이 GitHub의 최신 버전과 비교해 업데이트를 알려줌 */
-const APP_VERSION = '2026.12.12-3';
+const APP_VERSION = '2026.12.12-5';
 
 /* ▼▼▼ 내 '한자DB' 시트의 웹 앱 주소 ▼▼▼
    여기에 넣어두면 어느 기기에서 열어도 자동으로 연결됩니다.
@@ -1565,7 +1609,7 @@ function saveQuizOpts() {
   else if (v('qTarget') !== 'rec' && v('qOrder') === 'need') setOrder(prev.qTarget === 'rec' ? (localStorage.getItem('hanja_gen_order') || 'seq') : 'seq');
   if (v('qTarget') === 'rec') localStorage.setItem('hanja_rec_order', v('qOrder'));
   else localStorage.setItem('hanja_gen_order', v('qOrder'));
-  localStorage.setItem('hanja_quiz_opts', JSON.stringify({ qType: v('qType'), qOrder: v('qOrder'), qTarget: v('qTarget'), qCite: v('qCite') }));
+  localStorage.setItem('hanja_quiz_opts', JSON.stringify({ qType: v('qType'), qOrder: v('qOrder'), qTarget: v('qTarget'), qCite: v('qCite'), qIMode: v('qIMode') }));
   if (v('qType') === 'hanja' || v('qType') === 'mean') localStorage.setItem('hanja_last_htype', v('qType'));
   updateStartInfo();
 }
@@ -1574,7 +1618,7 @@ function restoreQuizOpts() {
   try { o = JSON.parse(localStorage.getItem('hanja_quiz_opts') || '{}'); } catch(e) {}
   // 출처 기본값이 '제외'로 바뀌기 전에 저장된 값은 한 번 무시
   if (!localStorage.getItem('hanja_cite_v2')) { delete o.qCite; localStorage.setItem('hanja_cite_v2', '1'); }
-  ['qType', 'qOrder', 'qTarget', 'qCite'].forEach(n => {
+  ['qType', 'qOrder', 'qTarget', 'qCite', 'qIMode'].forEach(n => {
     if (!o[n]) return;
     const r = document.querySelector(`input[name="${n}"][value="${o[n]}"]`);
     if (r) r.checked = true;
@@ -1618,6 +1662,8 @@ function updateStartInfo() {
   const nCite = isSentType(type) ? 0 : picked.filter(isCiteWord).length;
   const citeRow = document.getElementById('opt-cite-row');
   if (citeRow) citeRow.style.display = nCite ? '' : 'none';
+  const imRow = document.getElementById('opt-imode-row');
+  if (imRow) imRow.style.display = type === 'interp' ? '' : 'none';
   const typedAll = typeFilter(picked, type);
   const typed = citeFilter(typedAll, type);
   const pool = dedupeByHanja(typed);
@@ -3461,6 +3507,9 @@ function startQuiz() {
 
 let recAtStart = null;   // 퀴즈 시작 때 추천이던 한자 (결과 화면에서 '졸업' 계산용)
 function beginQuiz(list) {
+  iMC = qType === 'interp' && (document.querySelector('input[name="qIMode"]:checked') || {}).value === 'mc';
+  if (iMC && wordList.filter(w => !w.hidden && hasInterp(w)).length < 4) { iMC = false; showToast('해석 문장이 4개보다 적어서 주관식으로 풀어요'); }
+  if (quizCtx) quizCtx = { ...quizCtx, type: TYPE_NAME[qType] + (iMC ? ' 객관식' : '') };
   recAtStart = new Set(recSelect(list, qType).map(w => w.id));
   currentQuiz = list;
   currentIndex = 0;
@@ -3746,7 +3795,7 @@ function loadQuestion() {
   document.getElementById('btn-hide-word').style.display = isOrd(item) ? 'none' : '';   // 문장은 숨기기 없음
   document.getElementById('btn-card-edit').style.display = 'none';                        // 고치기는 정답을 본 뒤에
   if (qType === 'order') { ordLoad(item); return; }
-  if (qType === 'interp') { interpLoad(item); return; }
+  if (qType === 'interp') { iMC ? imcLoad(item) : interpLoad(item); return; }
   
   const qText = document.getElementById('play-q');
   const aText = document.getElementById('play-a');
@@ -3792,7 +3841,7 @@ function showAnswer() {
   const item = currentQuiz[currentIndex];
   if (!item) return;
   if (qType === 'order') return ordGrade();
-  if (qType === 'interp') return interpReveal();
+  if (qType === 'interp') return iMC ? imcNext() : interpReveal();
   const aEl = document.getElementById('play-a');
   if (!wpReveal(item)) {
     aEl.style.display = 'block';
@@ -3842,7 +3891,7 @@ function markAnswer(isCorrect) {
   const item = currentQuiz[currentIndex];
   if (!item) return;
   if (qType === 'order') { if (!oq.res) return; ordStopPlay(); }
-  if (qType === 'interp' && !iq.res) return;
+  if (qType === 'interp' && (iMC || !iq.res)) return;
   const w = wordList.find(w => w.id === item.id);
   if (w) {
     const mprev = isOrd(w) ? null : learnFrom(featsOf(w, qType), !isCorrect);
@@ -3904,7 +3953,7 @@ function prevQuestion() {
   if (w) { if (last.type === 'mark') restoreGroup(w, last.prev); else Object.assign(w, last.prev); }
   if (last.type === 'mark') {
     addLog(last.day || TODAY(), -1, last.correct ? -1 : 0);
-    if (w) addSlog(last.day || TODAY(), w.source, -1, last.correct ? -1 : 0);
+    if (w && !last.mc) addSlog(last.day || TODAY(), w.source, -1, last.correct ? -1 : 0);
     if (last.mprev) { const m = getModel(); m.w = { ...last.mprev }; m.n = Math.max(0, m.n - 1); m.log = m.log.slice(0, -1); putModel(m); }
   }
   saveToStorage(); renderWrongNotes();
@@ -4691,7 +4740,8 @@ async function quizEditCurrent() {
     }
   } else if (qType === 'interp') {
     document.querySelector('#play-q .oq-sent').textContent = w.hanja;
-    iq.res = false; interpReveal();
+    if (iMC) { const b = document.querySelectorAll('#play-q .imc-opt .imc-t')[imc.ans]; if (b) b.textContent = imcText(w); imcRevealExtra(item); }
+    else { iq.res = false; interpReveal(); }
   } else {
     const qIsHanja = qType === 'hanja', all = meansOf(item).join(' / ');
     document.getElementById('play-q').innerText = qIsHanja ? item.hanja : all;
@@ -4729,6 +4779,100 @@ function interpLoad(item) {
   document.getElementById('quiz-hint-text').style.display = 'none';
   document.getElementById('quiz-hint-edit-area').style.display = 'none';
 }
+/* ---------- 해석 객관식 (4지선다) ----------
+   보기는 랜덤이 아니라 헷갈릴 만한 문장의 해석으로: 같은 범위·가까운 문장·겹치는 낱말·비슷한 길이·겹치는 한자에 점수
+   기록: 틀리면 '해석 틀림'에 올려서 나중에 주관식으로 다시 / 맞혀도 해석 숙련도는 올리지 않음 (주관식에서만) */
+let iMC = false;
+const imc = { res: null, opts: [], ans: -1, timer: null, ok: false };
+function imcText(w) { const ls = ordLines(w.mean); return String((ls[0] && ls[0][1]) || String(w.mean || '').split('\n')[0] || '').trim(); }
+const imcNorm = t => String(t).replace(/[\s.,·!?'"“”‘’()《》『』「」\[\]~…-]/g, '');
+function imcBigrams(t) { const x = imcNorm(t), g = new Set(); for (let i = 0; i < x.length - 1; i++) g.add(x.slice(i, i + 2)); return g; }
+function imcOptions(item) {
+  const ans = imcText(item), A = imcBigrams(ans), L = imcNorm(ans).length || 1;
+  const pool = wordList.filter(w => w !== item && w.id !== item.id && !w.hidden && hasInterp(w));
+  // 같은 범위 안에서 문장 순번 (번호가 한자와 섞여 있어도 문장끼리의 거리로)
+  const sib = pool.concat([item]).filter(w => w.source === item.source).sort((a, b) => a.num - b.num);
+  const pos = new Map(sib.map((w, i) => [w.id, i])), me = pos.get(item.id);
+  const hset = new Set([...item.hanja].filter(c => /[㐀-鿿豈-﫿]/.test(c)));
+  const used = new Set([imcNorm(ans)]);
+  const cands = [];
+  pool.forEach(w => {
+    const t = imcText(w), k = imcNorm(t);
+    if (!t || used.has(k)) return;
+    const B = imcBigrams(t); let inter = 0; A.forEach(x => { if (B.has(x)) inter++; });
+    const jac = inter / Math.max(1, A.size + B.size - inter);
+    const lenSim = 1 - Math.min(1, Math.abs(k.length - L) / Math.max(L, k.length));
+    const same = w.source === item.source;
+    const dist = same && pos.has(w.id) ? Math.abs(pos.get(w.id) - me) : 99;
+    const hj = [...new Set(w.hanja)].filter(c => hset.has(c)).length / Math.max(1, hset.size);
+    const score = jac * 4 + lenSim * 1.6 + (same ? 1.3 : 0) + (dist <= 2 ? 1.1 : dist <= 5 ? 0.5 : 0) + hj * 1.6 + Math.random() * 1.1;
+    cands.push({ w, t, k, score });
+  });
+  cands.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const c of cands) { if (picked.length >= 3) break; if (used.has(c.k)) continue; used.add(c.k); picked.push(c); }
+  const opts = [{ id: item.id, text: ans }, ...picked.map(c => ({ id: c.w.id, text: c.t }))];
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return opts;
+}
+function imcLoad(item) {
+  clearTimeout(imc.timer);
+  iq.res = false; imc.res = null; imc.ok = false;
+  document.querySelector('#quiz-play .flashcard').classList.add('ord-mode');
+  document.getElementById('quiz-play').classList.add('ord-q');
+  imc.opts = imcOptions(item);
+  imc.ans = imc.opts.findIndex(o => o.id === item.id);
+  const q = document.getElementById('play-q');
+  q.className = 'q-text q-order';
+  q.innerHTML = `<div class="oq-sent">${esc(item.hanja)}</div>
+    <div class="imc-opts">${imc.opts.map((o, i) => `<button type="button" class="imc-opt" onclick="event.stopPropagation(); imcPick(${i})"><span class="imc-n">${i + 1}</span><span class="imc-t">${esc(o.text)}</span></button>`).join('')}</div>`;
+  const a = document.getElementById('play-a'); a.style.display = 'none'; a.innerHTML = '';
+  ['btn-show-ans', 'grade-btns', 'btn-show-hint', 'quiz-ex-text', 'quiz-hint-text', 'quiz-hint-edit-area'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('btn-show-ans').textContent = '다음 문제';
+}
+function imcPick(i) {
+  const item = currentQuiz[currentIndex];
+  if (!item || imc.res !== null || gradingLock || !imc.opts[i]) return;
+  const ok = i === imc.ans;
+  imc.res = i; imc.ok = ok; iq.res = true;
+  document.querySelectorAll('#play-q .imc-opt').forEach((b, j) => { b.disabled = true; b.classList.add(j === imc.ans ? 'ok' : j === i ? 'no' : 'dim'); });
+  const w = wordList.find(x => x.id === item.id);
+  if (w) {
+    quizHistory.push({ type: 'mark', id: w.id, correct: ok, index: currentIndex, prev: snapshot(w), day: TODAY(), mprev: null, mc: true });
+    addLog(TODAY(), 1, ok ? 1 : 0);
+    if (!ok) { w.wrongHanja = true; w.okHanja = false; shareState(w); }
+  }
+  saveToStorage(); renderWrongNotes(); renderQuizPanel(); saveQuizSession();
+  imcRevealExtra(item);
+  showEditBtn();
+  const nb = document.getElementById('btn-show-ans');
+  nb.textContent = currentIndex >= currentQuiz.length - 1 ? '결과 보기' : '다음 문제'; nb.style.display = 'block';
+  replayAnim(nb, 'pop-in');
+  if (currentIndex === currentQuiz.length - 1) document.getElementById('quiz-progress-bar').style.width = '100%';
+  // 맞히면 잠깐 보여 주고 자동으로 다음 (카드를 만지면 멈춤) / 틀리면 직접 넘길 때까지 그대로
+  if (ok) imc.timer = setTimeout(imcNext, 1100);
+}
+function imcRevealExtra(item) {
+  const a = document.getElementById('play-a');
+  const ls = ordLines(item.mean);
+  const rest = ls.slice(1).map(([lab, txt]) => `<div class="ord-tl">${lab ? `<b>${esc(lab)}</b>` : ''}${esc(txt)}</div>`).join('');
+  a.className = 'ans-text iq-ans';
+  a.innerHTML = (rest || item.hint || item.hanja) ? `<div class="ord-fb">${rest}
+      ${item.hint ? `<div class="os-notes">${esc(item.hint).replace(/\n/g, '<br>')}</div>` : ''}
+      ${hjChipsHTML(item.hanja)}</div>` : '';
+  a.style.display = 'block';
+  replayAnim(a, 'rise-in');
+}
+function imcHold() { clearTimeout(imc.timer); }
+function imcNext() {
+  clearTimeout(imc.timer);
+  if (imc.res === null || gradingLock) return;
+  cardAnim = imc.ok ? 'ok' : 'no';
+  imc.res = null;
+  currentIndex++;
+  loadQuestion();
+}
+
 function interpReveal() {
   const item = currentQuiz[currentIndex];
   if (!item || iq.res) return;
@@ -5494,7 +5638,7 @@ function saveQuizSession() {
   if (!currentQuiz.length) return;
   const pos = new Map(currentQuiz.map((w, i) => [w.id, i]));
   let h = quizHistory.map(e => [
-    e.type[0],                                   // m(채점) / h(숨김) / s(건너뛰기)
+    e.mc ? 'c' : e.type[0],                      // m(채점) / c(객관식 채점) / h(숨김) / s(건너뛰기)
     pos.has(e.id) ? pos.get(e.id) : -1,
     e.type === 'mark' ? (e.correct ? 1 : 0) : e.type === 'skip' ? (e.count || 1) : 0,
     e.prev ? flagsToBits(e.prev) : 0,
@@ -5502,7 +5646,7 @@ function saveQuizSession() {
     e.prev && e.prev.sM ? [e.prev.sM.s, e.prev.sM.w, e.prev.sM.k, e.prev.sM.t, e.prev.sH.s, e.prev.sH.w, e.prev.sH.k, e.prev.sH.t] : 0
   ]).filter(x => x[1] >= 0);
   const sources = [...new Set(currentQuiz.map(w => w.source))];
-  const obj = { v: 1, t: qType, o: currentQuiz.map(w => String(w.id)), i: currentIndex, h, ctx: quizCtx || undefined,
+  const obj = { v: 1, t: qType, im: iMC ? 1 : 0, o: currentQuiz.map(w => String(w.id)), i: currentIndex, h, ctx: quizCtx || undefined,
                 at: Date.now(), label: sources.length > 1 ? `${sources[0]} 외 ${sources.length - 1}개` : sources[0] };
   // 시트 칸 한도(약 5만 자) 안에 들어가도록 오래된 기록부터 줄임
   while (JSON.stringify(obj).length > 45000 && obj.h.length) obj.h = obj.h.slice(Math.ceil(obj.h.length / 4));
@@ -5552,6 +5696,7 @@ function resumeQuiz() {
   if (!list.length) { discardQuizSession(true); return notify('이어 풀 수 있는 한자가 없어요'); }
 
   qType = ['mean', 'order', 'interp'].includes(sess.t) ? sess.t : 'hanja';
+  iMC = qType === 'interp' && !!sess.im;
   quizCtx = sess.ctx || { range: sess.label || '', target: '', order: '', type: TYPE_NAME[qType] };
   document.querySelectorAll('input[name="qType"]').forEach(r => r.checked = r.value === qType);
   currentQuiz = list;
@@ -5563,7 +5708,7 @@ function resumeQuiz() {
     if (e[0] === 'h') return { type: 'hide', id: w.id, index: idx, prev: bitsToFlags(e[3], true) };
     const prev = bitsToFlags(e[3], false);
     if (Array.isArray(e[5])) { const a = e[5]; prev.sM = { s: a[0], w: a[1], k: a[2], t: a[3] }; prev.sH = { s: a[4], w: a[5], k: a[6], t: a[7] }; }
-    return { type: 'mark', id: w.id, correct: e[2] === 1, index: idx, prev };
+    return { type: 'mark', id: w.id, correct: e[2] === 1, index: idx, prev, mc: e[0] === 'c' };
   });
   qpSelected.clear(); qpFilter('all', true);
   showPlayScreen('quiz-play');
@@ -6236,6 +6381,7 @@ function wpReveal(item) {
 }
 
 /* ---------- 퀴즈 카드: 탭하면 정답 보기 ---------- */
+document.addEventListener('pointerdown', e => { if (iMC && imc.timer && e.target.closest && e.target.closest('#quiz-play .flashcard') && !e.target.closest('.imc-opt')) imcHold(); }, true);
 (function setupCardTap() {
   const card = document.querySelector('#quiz-play .flashcard');
   card.addEventListener('click', e => {
@@ -6256,6 +6402,12 @@ document.addEventListener('keydown', function(e) {
   if(e.code === 'KeyZ' && document.querySelector('#quiz-play .flashcard.writing')) { e.preventDefault(); wpUndo(); return; }
   if(e.code === 'KeyX' && document.querySelector('#quiz-play .flashcard.writing')) { e.preventDefault(); wpClear(); return; }
   if(e.key === 'Escape') { e.preventDefault(); quitQuiz(); return; }
+  if (qType === 'interp' && iMC && currentQuiz[currentIndex]) {
+    const k = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
+    if (k !== undefined) { e.preventDefault(); imcPick(k); }
+    else if (imc.res !== null && ['Enter', 'Space', 'ArrowRight'].includes(e.code)) { e.preventDefault(); imcNext(); }
+    return;
+  }
   if (isSentType(qType) && currentQuiz[currentIndex]) {
     const next = qType === 'order' ? !!oq.res : !!iq.res;
     if (document.activeElement && document.activeElement.id === 'iq-mine' && !['Escape'].includes(e.key) && !(e.code === 'Enter' && (e.metaKey || e.ctrlKey))) return;   // 해석 적는 중에는 키 그대로
